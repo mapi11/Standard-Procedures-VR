@@ -11,7 +11,7 @@ Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first
 
 [Русская инструкция](Управление.md) · [Controls](#controls) · [Troubleshooting](#troubleshooting)
 
-> **Development build 1.2** · This unofficial mod is in testing. The ZIP contains the mod files only. No Git, Godot editor or build tools required.
+> **Release 1.0** · Unofficial PC VR mod. The ZIP contains the mod files only. No Git, Godot editor or build tools required.
 
 <!-- demos:start -->
 <!-- demos:end -->
@@ -64,7 +64,7 @@ Quest button names are used below. **L3** and **R3** mean pressing the left or r
 | Sprint / walk / aim | Move forward and flick the right stick down to sprint. Flick up toward aim. Walking is the middle step. Hold for a second step. |
 | Jump / crouch / stand up after a fall | A to jump. Hold B to crouch or get up. |
 | Kick / fall into ragdoll | Tap L3 to kick. Hold L3 for 0.65 seconds to fall. |
-| Reach while down | Hold either trigger and move that hand to a fixed surface. Release to let go. The game limits grabs on people and moving objects while down. |
+| Reach while down | Both hands follow your controllers even with the triggers released. Aim a held pistol normally. Hold the trigger of an empty hand against a fixed surface to grab it. Release to let go. The game limits grabs on people and moving objects while down. |
 | Recenter headset or menu panel | Face forward and click both sticks together. |
 | Select / drag / scroll | Aim either ray. Press its trigger to select, hold to drag and release to drop. The white cursor turns gray while pressed. Scroll with the left stick. |
 | Pause / buy / voice chat | Left Menu button / X + B / hold X + L3. |

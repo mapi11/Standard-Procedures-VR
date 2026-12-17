@@ -76,13 +76,12 @@ func _physics_process(dt):
             motion[i].clear()
             continue
         if body.is_ragdoll:
-            # Leave passive limbs and existing grab joints to the game's physics.
+            # Track both wrists independently of trigger input.
             motion[i].clear()
             waiting[i]=false
             gestures.pulls[i]={}
             down[i]=true
-            if not vr.touch.inventory:
-                reach_prone(arm,pose,dt,pad)
+            reach_prone(arm,pose,dt)
             continue
         if vr.touch.inventory:
             motion[i].clear()
@@ -159,8 +158,7 @@ func reset():
     down=[true,true]
     pending.clear()
 
-func reach_prone(arm,pose,dt,pad):
-    if not (pad.get_float("trigger")>0.42 or pad.is_button_pressed("trigger_click")): return
+func reach_prone(arm,pose,dt):
     if arm.is_throwing or arm.is_actively_throwing: return
     if is_instance_valid(arm.human.get("grabbed_object_"+arm.direction)): return
     if arm.attached_item and not ArmState.available(arm): return
