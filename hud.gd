@@ -37,7 +37,53 @@ func label(head,x,y,size):
     head.add_child(n)
     return n
 
+const MEDICINE=preload("res://objects/items/medical/medicine.gd")
+var treatment=[]
+
+func setup_treatment(head):
+    var image=Image.create(1,1,false,Image.FORMAT_RGBA8)
+    image.fill(Color.WHITE)
+    var white=ImageTexture.create_from_image(image)
+    for i in 2:
+        var title=label(head,0,-0.208,0.021)
+        var bars=[]
+        for layer in 2:
+            var bar=Sprite3D.new()
+            bar.texture=white
+            bar.centered=false
+            bar.pixel_size=0.001
+            bar.no_depth_test=true
+            bar.render_priority=11+layer
+            bar.modulate=Color.WHITE if layer else Color(0.03,0.03,0.03,0.9)
+            bar.scale=Vector3(250,9,1) if layer else Vector3(256,15,1)
+            bar.position=Vector3(-0.125,-0.226,-1.15) if layer else Vector3(-0.128,-0.223,-1.15)
+            bar.hide()
+            head.add_child(bar)
+            bars.append(bar)
+        treatment.append([title,bars[0],bars[1]])
+
+func draw_treatment(body):
+    var values=[0.0,0.0]
+    if body and not opened and selected<0:
+        for i in 2:
+            var arm=body.armL_manager if i==0 else body.armR_manager
+            var item=arm.attached_item if arm else null
+            if is_instance_valid(item) and item is MEDICINE:
+                values[i]=clampf(item.progress,0.0,1.0)
+    var both=values[0]>0 and values[1]>0
+    for i in treatment.size():
+        var row=treatment[i]
+        for node in row: node.visible=values[i]>0
+        if values[i]<=0: continue
+        var x=(i*2-1)*0.15 if both else 0.0
+        row[0].position.x=x
+        row[0].text=("L" if i==0 else "R")+"  ·  Applying  %d%%" % floori(values[i]*100)
+        row[1].position.x=x-0.128
+        row[2].position.x=x-0.125
+        row[2].scale.x=maxf(1,250*values[i])
+
 func setup(head):
+    setup_treatment(head)
     doll=Sprite3D.new()
     doll.name="NativePaperdollVR"
     doll.position=Vector3(-0.43,-0.208,-1.15)
@@ -77,6 +123,7 @@ func display(n,value,color=Color.WHITE):
 func hide():
     if not status: return
     doll.hide()
+    draw_treatment(null)
     doll.texture=null
     status.hide()
     prompt.hide()
@@ -179,6 +226,7 @@ func draw(body,show_ui):
         hide()
         return
     # Reuse the live injury viewport, including the native bone materials.
+    draw_treatment(body)
     var ui=body.user_interface
     var source=ui.paperdoll if is_instance_valid(ui) else null
     var tex=source.texture if is_instance_valid(source) else null
