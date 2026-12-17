@@ -1,9 +1,10 @@
 <p align="center">
-  <img src="assets/logo.png" width="300" alt="Standard Procedures VR">
+  <img src="assets/logo.png" width="240" alt="Standard Procedures VR">
 </p>
 
 <p align="center">
-  <a href="https://github.com/mapi11/Standart-Procedures-VR/raw/refs/heads/main/Standart-Procedures-VR.zip"><img src="assets/download-gray-en.svg" width="236" alt="Download Standart-Procedures-VR.zip"></a>
+  <a href="https://github.com/mapi11/Standart-Procedures-VR/raw/refs/heads/main/Standart-Procedures-VR.zip"><img src="assets/download-gray-en.svg" width="236" alt="Download Standart-Procedures-VR.zip"></a><br>
+  Extract the ZIP into your VR copy of the game, then run <code>StartVR.cmd</code>.
 </p>
 
 Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first-person PC VR. Aim with your hands, reload with both controllers, drag inventory items with a ray and use the game's physical grab system.
@@ -11,6 +12,9 @@ Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first
 [Русская инструкция](Управление.md) · [Controls](#controls) · [Troubleshooting](#troubleshooting)
 
 > **Development build 1.2** · This unofficial mod is in testing. The ZIP contains the mod files only. No Git, Godot editor or build tools required.
+
+<!-- demos:start -->
+<!-- demos:end -->
 
 ## Before you download
 
@@ -119,6 +123,10 @@ The mod changes hand physics and interactions. Permission on public servers is u
 **Update:** Close the game. To avoid stale scripts, make a fresh VR copy from the updated Steam installation and repeat the ZIP installation. Steam updates the original installation separately.
 
 **Uninstall:** Return to the original Steam installation. If you made a dedicated VR copy, back up anything you want to keep and remove only that copy.
+
+<p align="center">
+  <a href="https://github.com/mapi11/Standart-Procedures-VR/raw/refs/heads/main/Standart-Procedures-VR.zip"><img src="assets/download-gray-en.svg" width="236" alt="Download Standart-Procedures-VR.zip"></a>
+</p>
 
 ## License
 

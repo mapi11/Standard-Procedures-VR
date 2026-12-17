@@ -13,3 +13,7 @@
 !/assets/download-*.svg
 !/Standart-Procedures-VR.zip
 !/package.ps1
+!/assets/demos/
+!/assets/demos/*.gif
+!/assets/demos/update.ps1
+!/assets/demos/README.md
