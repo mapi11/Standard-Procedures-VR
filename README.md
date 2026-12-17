@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/mapi11/Standart-Procedures-VR/raw/refs/heads/main/Standart-Procedures-VR.zip"><img src="assets/download-en.svg" width="236" alt="Download Standart-Procedures-VR.zip"></a>
+  <a href="https://github.com/mapi11/Standart-Procedures-VR/raw/refs/heads/main/Standart-Procedures-VR.zip"><img src="assets/download-gray-en.svg" width="236" alt="Download Standart-Procedures-VR.zip"></a>
 </p>
 
 Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first-person PC VR. Aim with your hands, reload with both controllers, drag inventory items with a ray and use the game's physical grab system.
