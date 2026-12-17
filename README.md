@@ -56,10 +56,6 @@ D:\Games\SPVR\
 └── ... remaining game and mod files
 ```
 
-<a href="assets/icon.png"><img src="assets/icon.png" width="48" alt="Standard Procedures VR"></a> **Windows shortcut** · [Download the icon (.ico)](https://github.com/mapi11/Standard-Procedures-VR/raw/refs/heads/main/assets/Standard-Procedures-VR.ico)
-
-Create a shortcut to `StartVR.cmd`. Open the shortcut’s **Properties → Shortcut → Change Icon** and select the downloaded `.ico` file.
-
 ## Connect and launch
 
 1. Install Virtual Desktop from your headset's store and the [Virtual Desktop Streamer](https://www.vrdesktop.net/) on the PC. In Streamer, add the account you use on the headset.

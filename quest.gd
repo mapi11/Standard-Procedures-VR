@@ -29,6 +29,9 @@ func _ready():
         print("SPVR: OpenXR unavailable")
         return
     process_mode = Node.PROCESS_MODE_ALWAYS
+    var icon_path=OS.get_executable_path().get_base_dir().path_join("Standard-Procedures-VR.ico")
+    if OS.get_name()=="Windows" and FileAccess.file_exists(icon_path):
+        DisplayServer.set_native_icon(icon_path)
     process_priority = 10000
     DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
     view = SubViewport.new()
