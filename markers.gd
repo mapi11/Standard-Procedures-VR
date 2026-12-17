@@ -56,6 +56,7 @@ func vr_text(text):
 
 func new_tag(head):
     var tag=Label3D.new()
+    tag.outline_render_priority=6
     tag.layers=1<<19
     tag.font_size=42
     tag.outline_size=11

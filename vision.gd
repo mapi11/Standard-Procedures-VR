@@ -54,10 +54,9 @@ func plane(head,fragment,priority):
     return quad
 
 func setup(head):
-    # Screen texture contains opaque geometry. Sharpen before transparent UI,
-    # then draw the blackout last so even world labels disappear.
+    # Draw after normal world transparency (0), before VR annotations (3) and HUD.
     sharp=plane(head,SHARP,-128)
-    blackout=plane(head,BLACK,127)
+    blackout=plane(head,BLACK,1)
 
 func update(body):
     var ui=body.user_interface if is_instance_valid(body) and body.alive else null

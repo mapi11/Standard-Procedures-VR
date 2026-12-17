@@ -16,6 +16,8 @@ var kick_blocked=false
 
 func setup(head):
     hint=Label3D.new()
+    hint.outline_render_priority=6
+    hint.render_priority=10
     hint.font_size=32
     hint.outline_size=8
     hint.pixel_size=0.00072

@@ -5,6 +5,7 @@ var labels=[]
 func setup(parent):
     for i in 2:
         var label=Label3D.new()
+        label.outline_render_priority=6
         label.name="VRMagazineLeft" if i==0 else "VRMagazineRight"
         label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
         label.font_size=42

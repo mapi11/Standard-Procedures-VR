@@ -68,6 +68,7 @@ func _ready():
     annotations.setup(self,head)
     mat.cull_mode=BaseMaterial3D.CULL_DISABLED
     mat.no_depth_test=true
+    mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
     mat.render_priority=120
     set_process(true)
     print("SPVR: OpenXR ready")

@@ -29,6 +29,7 @@ func layout(phone):
 
 func setup(head):
     guide=Label3D.new()
+    guide.outline_render_priority=124
     guide.position=Vector3(0,-0.43,-1.15)
     guide.layers=1<<19
     guide.font_size=36

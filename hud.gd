@@ -25,6 +25,7 @@ var was_use=false
 
 func label(head,x,y,size):
     var n=Label3D.new()
+    n.outline_render_priority=6
     n.font_size=40
     n.outline_size=10
     n.outline_modulate=Color("101010")

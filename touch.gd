@@ -71,6 +71,7 @@ func setup(origin):
         mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
         mat.albedo_color=Color.WHITE
         mat.no_depth_test=true
+        mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
         mat.render_priority=123
         beam.material_override=mat
         beam.hide()
