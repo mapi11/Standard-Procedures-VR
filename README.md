@@ -1,5 +1,11 @@
 # SPVR Hands 1.2
 
+> **Development build / Тестовая версия**
+>
+> This build is still in testing. Controls and installation steps may change.
+>
+> Мод в разработке. Управление и способ установки могут измениться.
+
 Unofficial PC VR mod for **Standard Procedures**. Built for Meta Quest 3, Virtual Desktop and OpenXR. Requires the Windows game on Steam. Game files are not included.
 
 ## Installation
