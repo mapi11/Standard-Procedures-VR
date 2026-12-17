@@ -1,46 +1,115 @@
-# SPVR Hands 1.2
+# SPVR Hands
 
-> **Development build / Тестовая версия**
->
-> This build is still in testing. Controls and installation steps may change.
->
-> Мод в разработке. Управление и способ установки могут измениться.
+Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first-person PC VR. Aim with your hands, reload with both controllers, drag inventory items with a ray and use the game's physical grab system.
 
-Unofficial PC VR mod for **Standard Procedures**. Built for Meta Quest 3, Virtual Desktop and OpenXR. Requires the Windows game on Steam. Game files are not included.
+**[Download the mod for Windows (.zip)](https://github.com/mapi11/Standart-Procedures-VR/archive/refs/heads/main.zip)** · [Русская инструкция](Управление.md) · [Controls](#controls) · [Troubleshooting](#troubleshooting)
 
-## Installation
+> **Development build 1.2** · This unofficial mod is in testing. The ZIP contains the latest files from `main` and excludes the game. No Git, Godot editor or build tools required.
 
-1. Close the game. Make a separate copy of the game folder for VR.
-2. Download the mod using **Code → Download ZIP** and extract it. Open the extracted folder containing StartVR.cmd.
-3. Copy the contents of that folder next to Standard_Procedures.exe in your VR copy. Keep the .gd files and override.cfg together. If another mod already uses override.cfg, stop and back it up before merging settings.
-4. Start Steam, connect the headset through Virtual Desktop and run StartVR.cmd. The menu appears on a virtual screen. First-person VR starts when you control a character.
+## Before you download
 
-Use the original installation to play without the mod. To update the VR copy, close the game and replace the mod files with the new version.
-
-## Quick controls
-
-| Action | Quest controller |
+| What you need | Details |
 | --- | --- |
-| Move / turn | Left / right stick |
-| Pick up | Grip near the object |
-| Use held item | Trigger on the same hand |
-| Inventory / gesture menu | Tap / hold Y |
-| Menu and inventory | Aim either controller and press its trigger. Hold to drag, release to drop. |
-| Pointer feedback | White when aiming, gray while pressed. Use the left stick to scroll. |
-| Kick / fall into ragdoll | Tap / hold left stick click for 0.65 s |
-| Reach while down | Hold either trigger and move that hand to a fixed surface. Release to let go. |
-| Get up | B |
-| Recenter | Click both sticks together |
+| PC | VR-ready Windows 10 or 11 PC with Vulkan graphics support and the Steam version of Standard Procedures installed. Allow space for a second copy of the game. |
+| Tested setup | Meta Quest 3, two tracked controllers, [Virtual Desktop](https://www.vrdesktop.net/) and VirtualDesktopXR (VDXR). The game runs on your PC. |
+| Other headsets | [PICO 4 supports Virtual Desktop](https://store-global.picoxr.com/en/detail/1/3540). SPVR Hands has not been tested on PICO 4 or other OpenXR headsets. Button mappings, hand angles and pointer tracking may differ. |
 
-## Установка на русском
+## Install
 
-1. Закрой игру и сделай отдельную копию папки Standard Procedures для VR.
-2. На GitHub нажми **Code → Download ZIP**. Распакуй архив и открой папку с файлом StartVR.cmd.
-3. Скопируй её содержимое прямо в папку с Standard_Procedures.exe в VR-копии. Если там уже есть override.cfg от другого мода, сохрани его и объедини настройки вручную.
-4. Запусти Steam, подключи Quest 3 через Virtual Desktop и запусти StartVR.cmd. Меню откроется на виртуальном экране. После появления персонажа включится вид от первого лица.
+1. **Find the game.** Close it. In Steam, open Library, right-click **Standard Procedures** and choose **Manage → Browse local files**. Confirm that you see `Standard_Procedures.exe`.
+2. **Make a VR copy.** Copy the entire game folder to a separate writable location such as `D:\Games\SPVR`. Keep the original Steam installation for desktop play. Start with an unmodified copy. If you already have an `override.cfg` from another mod, keep it separate.
+3. **Extract the ZIP.** Use the download link above or **Code → Download ZIP**. In Windows, choose **Extract All**. Open the extracted folder until you see `StartVR.cmd`.
+4. **Copy the contents** of that folder into your VR copy. The launcher, `override.cfg` and every `.gd` file must sit beside the game executable. Do not copy just the outer folder.
 
-[Полное управление на русском](Управление.md)
+Example layout (partial)
 
-## Multiplayer
+```text
+D:\Games\SPVR\
+├── Standard_Procedures.exe
+├── Standard_Procedures.pck
+├── StartVR.cmd
+├── override.cfg
+├── quest.gd
+├── touch.gd
+└── ... remaining game and mod files
+```
 
-StartVR.cmd is the standard launcher. SharedVR.cmd and Viewer.cmd opt into experimental pose sharing between compatible VR and desktop clients. Check the rules of the server you join.
+## Connect and launch
+
+1. Install Virtual Desktop from your headset's store and the [Virtual Desktop Streamer](https://www.vrdesktop.net/) on the PC. In Streamer, add the account you use on the headset.
+2. Connect the PC to the router by Ethernet and use 5 GHz or 6 GHz Wi-Fi on the headset. Start Steam and Streamer. In Streamer's **Options**, choose **VDXR** for **OpenXR Runtime** if available.
+3. Open Virtual Desktop in the headset, select your PC and check that you can see the Windows desktop. Wake both controllers.
+4. Double-click **`StartVR.cmd`** in the VR copy. Use this launcher each time you want VR. The Steam Play button starts your original copy.
+5. The menu appears on a virtual screen. Point at a button and press the trigger on that hand. Enter the practice range. **First-person VR starts once you control a character.** Face forward and click both sticks together to recenter.
+
+## Controls
+
+Quest button names are used below. **L3** and **R3** mean pressing the left or right stick inward. **Grip** is the side button. **Trigger** is under your index finger. For combinations, hold the first button and press the second.
+
+### Movement and menus
+
+| Action | Input |
+| --- | --- |
+| Move / turn | Left stick to move, right stick left or right to turn. Look up or down with your head. |
+| Sprint / walk / aim | Move forward and flick the right stick down to sprint. Flick up toward aim. Walking is the middle step. Hold for a second step. |
+| Jump / crouch / stand up after a fall | A to jump. Hold B to crouch or get up. |
+| Kick / fall into ragdoll | Tap L3 to kick. Hold L3 for 0.65 seconds to fall. |
+| Reach while down | Hold either trigger and move that hand to a fixed surface. Release to let go. The game limits grabs on people and moving objects while down. |
+| Recenter headset or menu panel | Face forward and click both sticks together. |
+| Select / drag / scroll | Aim either ray. Press its trigger to select, hold to drag and release to drop. The white cursor turns gray while pressed. Scroll with the left stick. |
+| Pause / buy / voice chat | Left Menu button / X + B / hold X + L3. |
+| Hand signals and hostage commands | Hold Y, point the right stick at a command and release Y. Center the stick to cancel. |
+
+### Hands and inventory
+
+| Action | Input |
+| --- | --- |
+| Pick up / drop | Touch an item and squeeze Grip, then release. Tap Grip again to drop. Crouch and reach down for low items. |
+| Grab a person or object | With an empty hand, hold the trigger at contact. Release to let go. |
+| Inventory | Tap Y to open or close. B also closes it. Drag an icon onto a hand, quick slot or backpack. Moving the ray outside the panel cancels the drag. |
+| Equip or stow in inventory | Point an empty hand at an item and squeeze that hand's Grip. Grip with an occupied hand stows its item. |
+| Quick slots | Hold X, tilt the right stick up (1), right (2), down (3) or left (4), then release X. |
+| Retrieve a matching magazine / stow an item | Tap R3. The game's context action chooses what to do. |
+| Swap hands | X + R3. |
+| Doors / lights | Look at the handle or switch. Tap X to push or toggle. X + left Grip pulls a door. |
+| Other interactions | X + Grip to interact. Tap X for the secondary item action when no door or switch is targeted. X + A mounts or removes an attachment. |
+
+### Weapons and tools
+
+- **Fire or heal.** Use the trigger on the hand holding the item. Hold for medicine. Bring a scope to your eye with the controllers.
+- **Reload.** Grip the magazine with your free hand and pull down about 8 cm. Bring a compatible magazine close to the socket, squeeze Grip and guide it in. Grip the bolt and pull it back about 7 cm along the weapon.
+- **Belt-fed guns.** Grip the cover and lift it about 7 cm, or use X + A with a free hand. Insert the magazine, rack the bolt and lower the cover. X + A can remove a locked magazine before closing.
+- **Saw.** Pull the starter about 10 cm with the free hand's Grip, or press X + A about once per second until it starts. Hold the saw trigger to cut. X + A stops the motor.
+- **Melee.** Hold the weapon hand's trigger and swing. The game checks contact and speed.
+- **Throw.** For a grenade, grip the ring with your free hand and pull it away about 9 cm first. Hold Grip on the throwing hand during the swing and release the button as you move toward the target. Keep hold of the controller.
+
+### Mission actions
+
+- **VIP call.** Follow the distance marker to the active point. Hold the phone and press X + A. Read the note, point at each digit and press the trigger. After dialing, press B and hold the phone hand's trigger until the call completes. Stay inside the point.
+- **Cash.** SMOG can hold the bag hand's trigger to open the bag. Squeeze Grip near it with the other hand to withdraw a wad or deposit one you hold. X + A also works. Your own wallet works the same way without holding the trigger. Transfers are in steps of 250.
+- **Hostage wallet.** X + A opens it. Drag with either trigger, hold left Grip to inspect, double-press the trigger to take an eligible item and press B to close.
+- **Security cameras.** Select a feed with a ray and trigger. Pan with the left stick and zoom with the Grips.
+
+## Multiplayer and limitations
+
+Use `StartVR.cmd` for normal VR play. `SharedVR.cmd` (VR) and `Viewer.cmd` (desktop) enable experimental pose sharing between compatible clients. Neither is required for first-time setup.
+
+The mod changes hand physics and interactions. Permission on public servers is unconfirmed. Test in the practice range first. For multiplayer, use a modded lobby or ask the host. Game updates and other mods can affect compatibility.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Windows cannot find the game | Extract the archive first. Check that the launcher and EXE are in the same folder and that Windows shows file extensions. |
+| Black screen or desktop view only | Close the game. Reconnect in Virtual Desktop, check the OpenXR runtime and launch again with `StartVR.cmd`. Check that the original game starts normally. |
+| Menu looks flat | Expected until you spawn. If it stays flat after spawning, check `spvr.log` for `SPVR: OpenXR ready` and `SPVR mode first person`. |
+| Missing hands or rays | Wake both controllers, point them at the panel and recenter. Check `SPVR grip tracking L/R` in the log. On other headsets, check the OpenXR controller bindings. |
+| No log or no SPVR entries | Check the VR folder is writable and contains `override.cfg`, `quest.gd` and the other scripts. Look for an extra nested ZIP folder. |
+
+[Report a problem](https://github.com/mapi11/Standart-Procedures-VR/issues) with your game version, headset, runtime, steps to reproduce and relevant lines from `spvr.log` in the VR folder. Remove personal paths and player identifiers first.
+
+## Update or uninstall
+
+**Update:** Close the game. To avoid stale scripts, make a fresh VR copy from the updated Steam installation and repeat the ZIP installation. Steam updates the original installation separately.
+
+**Uninstall:** Return to the original Steam installation. If you made a dedicated VR copy, back up anything you want to keep and remove only that copy.
