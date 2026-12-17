@@ -1,5 +1,6 @@
 extends Node
 
+var vision=preload("res://vision.gd").new()
 var touch=preload("res://touch.gd").new()
 var hands=preload("res://poses.gd").new()
 var grip=preload("res://grab.gd").new()
@@ -39,6 +40,7 @@ func _ready():
     view.add_child(origin)
     head = XRCamera3D.new()
     origin.add_child(head)
+    vision.setup(head)
     ammo.setup(origin)
     touch.hud.setup(head)
     get_window().focus_entered.connect(request_center)
@@ -172,6 +174,7 @@ func _process(dt):
     touch.tick(dt,self,body)
     desktop_hud(body if enabled else null,touch.inventory)
     var in_world=enabled and (not touch.flat or touch.inventory)
+    vision.update(body if in_world else null)
     panel.visible=not in_world or touch.inventory
     touch.hud.draw(body,in_world and not panel.visible)
     var next="inventory" if touch.inventory and in_world else ("first person" if in_world else "menu")
