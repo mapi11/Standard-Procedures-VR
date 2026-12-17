@@ -1,8 +1,16 @@
-# SPVR Hands
+<p align="center">
+  <img src="assets/logo.png" width="300" alt="Standard Procedures VR">
+</p>
+
+<h1 align="center">SPVR Hands</h1>
+
+<p align="center">
+  <a href="https://github.com/mapi11/Standart-Procedures-VR/archive/refs/heads/main.zip"><img src="assets/download-en.svg" width="320" alt="Download SPVR Hands for Windows (ZIP)"></a>
+</p>
 
 Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first-person PC VR. Aim with your hands, reload with both controllers, drag inventory items with a ray and use the game's physical grab system.
 
-**[Download the mod for Windows (.zip)](https://github.com/mapi11/Standart-Procedures-VR/archive/refs/heads/main.zip)** · [Русская инструкция](Управление.md) · [Controls](#controls) · [Troubleshooting](#troubleshooting)
+[Русская инструкция](Управление.md) · [Controls](#controls) · [Troubleshooting](#troubleshooting)
 
 > **Development build 1.2** · This unofficial mod is in testing. The ZIP contains the latest files from `main` and excludes the game. No Git, Godot editor or build tools required.
 
