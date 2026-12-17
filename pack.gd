@@ -115,9 +115,9 @@ func update(body,cursor,select):
         return
     var dest=destination(inv,cursor)
     if not select:
-        move_icon(body,drag,dest)
+        var moved=move_icon(body,drag,dest)
         reset()
-        return
+        return moved
     var label=""
     if dest==inv.inventory_area: label="   →   Рюкзак"
     elif dest in hands(inv): label="   →   "+("Левая рука" if dest==hands(inv)[0] else "Правая рука")
@@ -125,4 +125,3 @@ func update(body,cursor,select):
     ghost.text=str(item_at_press.id)+label
     ghost.position=cursor+Vector2(12,-36)
     ghost.show()
-

@@ -25,8 +25,8 @@ Use the original installation to play without the mod. To update the VR copy, cl
 | Pick up | Grip near the object |
 | Use held item | Trigger on the same hand |
 | Inventory / gesture menu | Tap / hold Y |
-| Menu cursor / click | Right stick / right trigger |
-| Toggle controller pointer in menus | Click right stick |
+| Menu and inventory | Aim either controller and press its trigger. Hold to drag, release to drop. |
+| Backup cursor | Move the right stick. Click it to restore both rays. |
 | Recenter | Click both sticks together |
 
 ## Установка на русском
