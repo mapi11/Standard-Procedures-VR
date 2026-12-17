@@ -4,15 +4,13 @@
 
 <h1 align="center">SPVR Hands</h1>
 
-<p align="center">
-  <a href="https://github.com/mapi11/Standart-Procedures-VR/archive/refs/heads/main.zip"><img src="assets/download-en.svg" width="320" alt="Download SPVR Hands for Windows (ZIP)"></a>
-</p>
+**Download for Windows** · [SPVR-Hands.zip](https://github.com/mapi11/Standart-Procedures-VR/raw/refs/heads/main/SPVR-Hands.zip)
 
 Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first-person PC VR. Aim with your hands, reload with both controllers, drag inventory items with a ray and use the game's physical grab system.
 
 [Русская инструкция](Управление.md) · [Controls](#controls) · [Troubleshooting](#troubleshooting)
 
-> **Development build 1.2** · This unofficial mod is in testing. The ZIP contains the latest files from `main` and excludes the game. No Git, Godot editor or build tools required.
+> **Development build 1.2** · This unofficial mod is in testing. The ZIP contains the mod files only. No Git, Godot editor or build tools required.
 
 ## Before you download
 
@@ -26,8 +24,8 @@ Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first
 
 1. **Find the game.** Close it. In Steam, open Library, right-click **Standard Procedures** and choose **Manage → Browse local files**. Confirm that you see `Standard_Procedures.exe`.
 2. **Make a VR copy.** Copy the entire game folder to a separate writable location such as `D:\Games\SPVR`. Keep the original Steam installation for desktop play. Start with an unmodified copy. If you already have an `override.cfg` from another mod, keep it separate.
-3. **Extract the ZIP.** Use the download link above or **Code → Download ZIP**. In Windows, choose **Extract All**. Open the extracted folder until you see `StartVR.cmd`.
-4. **Copy the contents** of that folder into your VR copy. The launcher, `override.cfg` and every `.gd` file must sit beside the game executable. Do not copy just the outer folder.
+3. **Download [SPVR-Hands.zip](https://github.com/mapi11/Standart-Procedures-VR/raw/refs/heads/main/SPVR-Hands.zip).** The green **Code → Download ZIP** menu downloads a source archive with an extra folder.
+4. **Extract directly into the VR copy.** Right-click the downloaded ZIP, choose **Extract All** and browse to the folder containing `Standard_Procedures.exe`. Select that folder as the destination, without adding a subfolder. Check that `StartVR.cmd` is next to the EXE.
 
 Example layout (partial)
 

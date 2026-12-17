@@ -1,0 +1,16 @@
+# Stage the mod changes first. Build the installer from the Git index.
+$ErrorActionPreference = 'Stop'
+Push-Location $PSScriptRoot
+try {
+    $tree = git write-tree
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot read the staged files.' }
+    $files = @(git ls-files -- '*.gd' '*.cmd' 'override.cfg' 'LICENSE')
+    if ($files -notcontains 'StartVR.cmd' -or $files -notcontains 'quest.gd' -or $files -notcontains 'override.cfg' -or ($files -match '/')) {
+        throw 'Check the mod file layout.'
+    }
+    git archive --format=zip --output=SPVR-Hands.zip $tree -- @files
+    if ($LASTEXITCODE -ne 0) { throw 'Archive creation failed.' }
+    Write-Output "Built SPVR-Hands.zip with $($files.Count) files. Stage the ZIP before committing."
+} finally {
+    Pop-Location
+}
