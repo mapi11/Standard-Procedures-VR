@@ -19,7 +19,7 @@ func setup(head):
     hint.outline_size=8
     hint.pixel_size=0.00072
     hint.no_depth_test=true
-    hint.modulate=Color("82ffea")
+    hint.modulate=Color.WHITE
     hint.position=Vector3(0,-0.22,-0.92)
     head.add_child(hint)
     hint.hide()
@@ -113,8 +113,3 @@ func crouch(touch,body,b,lc,center,x,dt):
         print("SPVR crouch")
     crouch_time=maxf(crouch_time-dt,0)
     touch.action("crouch",down or crouch_time>0)
-
-
-
-
-

@@ -10,7 +10,7 @@ var select_down=false
 func setup(overlay):
     ghost=Label.new()
     ghost.mouse_filter=Control.MOUSE_FILTER_IGNORE
-    ghost.add_theme_color_override("font_color",Color("72ffed"))
+    ghost.add_theme_color_override("font_color",Color.WHITE)
     ghost.add_theme_color_override("font_outline_color",Color.BLACK)
     ghost.add_theme_constant_override("outline_size",6)
     ghost.add_theme_font_size_override("font_size",19)
@@ -119,8 +119,8 @@ func update(body,cursor,select):
         reset()
         return moved
     var label=""
-    if dest==inv.inventory_area: label="   →   Рюкзак"
-    elif dest in hands(inv): label="   →   "+("Левая рука" if dest==hands(inv)[0] else "Правая рука")
+    if dest==inv.inventory_area: label="   →   Backpack"
+    elif dest in hands(inv): label="   →   "+("Left hand" if dest==hands(inv)[0] else "Right hand")
     elif dest: label="   →   "+str(slots(inv).find(dest)+1)
     ghost.text=str(item_at_press.id)+label
     ghost.position=cursor+Vector2(12,-36)

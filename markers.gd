@@ -49,7 +49,7 @@ func vr_text(text):
         var row=rows[i]
         var key="X + Grip"
         if "Pick up" in row: key="Grip"
-        elif "Pull" in row: key="X + левый Grip"
+        elif "Pull" in row: key="X + Left Grip"
         elif "Push" in row or "Toggle" in row: key="X"
         rows[i]=binding.sub(row,key,true)
     return "\n".join(rows)
@@ -59,8 +59,8 @@ func new_tag(head):
     tag.layers=1<<19
     tag.font_size=42
     tag.outline_size=11
-    tag.modulate=Color("82ffea")
-    tag.outline_modulate=Color("071927")
+    tag.modulate=Color.WHITE
+    tag.outline_modulate=Color("101010")
     tag.render_priority=8
     tag.no_depth_test=true
     tag.billboard=BaseMaterial3D.BILLBOARD_ENABLED
@@ -103,7 +103,7 @@ func update(body,head,shown):
         var dist=clampf(delta.length(),1.7,12.0)
         tag.position=Vector3(sin(x)*cos(y),sin(y),-cos(x)*cos(y))*dist
         tag.pixel_size=0.00052*dist
-        var title="VIP · %d м" % roundi(meters)
-        if body.is_vip and meters<1.6: title="VIP · Рядом"
+        var title="VIP · %d m" % roundi(meters)
+        if body.is_vip and meters<1.6: title="VIP · Nearby"
         tag.text=arrow+"  "+title
         tag.show()

@@ -3,7 +3,7 @@ extends RefCounted
 const DOOR=preload("res://objects/other/door/door.gd")
 const SWITCH=preload("res://objects/interactable/switch.gd")
 const MENU="human_user_interface/ui_canvas/hand_signal_menu"
-const NAMES=["Помахать","Указать","Тише","За мной","Стой","Отмена"]
+const NAMES=["Wave","Point","Quiet","Follow me","Stop","Cancel"]
 var doll:Sprite3D
 var status
 var slots=[]
@@ -27,7 +27,7 @@ func label(head,x,y,size):
     var n=Label3D.new()
     n.font_size=40
     n.outline_size=10
-    n.outline_modulate=Color("090f15")
+    n.outline_modulate=Color("101010")
     n.pixel_size=size/40.0
     n.position=Vector3(x,y,-1.15)
     n.no_depth_test=true
@@ -125,8 +125,8 @@ func commands(body,y,stick,dt):
 func kind(point):
     if not is_instance_valid(point) or not point.is_inside_tree(): return ""
     var parent=point.get_parent()
-    if parent is SWITCH: return "Свет"
-    if parent and parent.get_parent() and parent.get_parent().get_parent() is DOOR: return "Дверь"
+    if parent is SWITCH: return "Light"
+    if parent and parent.get_parent() and parent.get_parent().get_parent() is DOOR: return "Door"
     return ""
 
 func visible_to(body,point):
@@ -192,8 +192,8 @@ func draw(body,show_ui):
     var preview=body.inventory.inventory_item_preview
     if preview and preview.inventory_item and is_instance_valid(preview.inventory_item.item):
         var ammo=preview.inventory_item.item
-        if ammo.is_in_group("magazine"): info="R3  Маг. %d/%d" % [ammo.bullets_left,ammo.max_bullets]
-    display(status,info,Color("92f1db"))
+        if ammo.is_in_group("magazine"): info="R3  Mag %d/%d" % [ammo.bullets_left,ammo.max_bullets]
+    display(status,info,Color.WHITE)
     for i in 4:
         var cap=body.inventory.get("inventory_item_capture_slot_"+str(i+1))
         var icon=cap.inventory_item
@@ -209,26 +209,26 @@ func draw(body,show_ui):
         var xy=[Vector2(0,0.12),Vector2(0.19,0),Vector2(0,-0.12),Vector2(-0.19,0)][i] if selected>=0 else Vector2((i-1.5)*0.177,-0.354)
         sprite.position=Vector3(xy.x,xy.y,-1.15)
         slots[i].position=sprite.position+Vector3(0,-0.05,0)
-        sprite.modulate=Color("78ffdd") if active else Color.WHITE
-        display(slots[i],("[ %d ]" if active else "%d") % (i+1),sprite.modulate if tex_icon or active else Color("939bac"))
+        sprite.modulate=Color("999999") if active else Color.WHITE
+        display(slots[i],("[ %d ]" if active else "%d") % (i+1),sprite.modulate if tex_icon or active else Color("989898"))
     for i in 6:
-        if opened: display(wheel[i],NAMES[i],Color("72ffdc") if i==chosen else Color.WHITE)
+        if opened: display(wheel[i],NAMES[i],Color("999999") if i==chosen else Color.WHITE)
         else: wheel[i].hide()
     if opened:
         var menu=body.get_node_or_null(MENU)
         if menu and not menu.cooldown_timer.is_stopped():
-            display(wheel[5],"Ждите  %.1f" % menu.cooldown_timer.time_left,Color("ffc05c"))
+            display(wheel[5],"Wait  %.1f" % menu.cooldown_timer.time_left,Color("ffc05c"))
         prompt.hide()
         return
     var title=kind(target)
     var msg=""
-    if title=="Дверь": msg="Дверь   ·   X — толкнуть\nX + левый Grip — потянуть"
-    elif title=="Свет": msg="Свет   ·   X — переключить"
+    if title=="Door": msg="Door   ·   X — Push\nX + Left Grip — Pull"
+    elif title=="Light": msg="Light   ·   X — Toggle"
     else:
         var point=body.pivot.closest_interaction_point
         if is_instance_valid(point) and point.enabled:
             msg=str(point.title)+"   ·   X + Grip"
-            if point.duration>0: msg+="  (удерживать)"
+            if point.duration>0: msg+="  (hold)"
         if ui and ui.grab_interaction_progressbar.visible:
             msg=ui.grab_interaction_label.text.replace("[ E ]","X + Grip")+"  "+str(roundi(ui.grab_interaction_progressbar.ratio*100))+"%"
     var phone_hint=vip.hint(body)
@@ -238,4 +238,4 @@ func draw(body,show_ui):
     if msg=="" and (not is_instance_valid(native) or Time.get_ticks_msec()<funds.until): msg=funds.hint(body)
     if phone_hint!="": msg=phone_hint
     if selected>=0: msg=""
-    display(prompt,msg,Color("ffe5a7"))
+    display(prompt,msg,Color.WHITE)

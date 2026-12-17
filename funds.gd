@@ -29,15 +29,15 @@ func hint(body):
     if not arm: return ""
     if Time.get_ticks_msec()<until: return notice
     var item=arm.attached_item
-    if item is PAPERS: return "X + A   ·   Открыть кошелёк"
+    if item is PAPERS: return "X + A   ·   Open wallet"
     if item is BAG:
-        if body.team!=2: return "Доступ к деньгам только у SMOG"
-        if not item.holding_up: return "Удерживай "+("LT" if arm==body.armL_manager else "RT")+"   ·   Открыть сумку"
-    elif item.owner_id!=body.get_node("/root/Network").steam_id: return "Чужой кошелёк"
+        if body.team!=2: return "Only SMOG can access the cash"
+        if not item.holding_up: return "Hold "+("LT" if arm==body.armL_manager else "RT")+"   ·   Open bag"
+    elif item.owner_id!=body.get_node("/root/Network").steam_id: return "Not your wallet"
     if item.grabbing_in_progress: return ""
     var other=arm.other_arm.attached_item
-    if other and not other.is_in_group("valuable"): return "Освободи вторую руку"
-    return "X + A   ·   "+("Положить деньги" if other else "Достать деньги")
+    if other and not other.is_in_group("valuable"): return "Free your other hand"
+    return "X + A   ·   "+("Deposit cash" if other else "Withdraw cash")
 
 func update(touch,body,blocked,combo,b,inspect):
     var edge=combo and not combo_down
@@ -68,14 +68,14 @@ func update(touch,body,blocked,combo,b,inspect):
     if not edge or body.is_bound or body.is_arrested or body.is_stunned or body.is_ragdoll or body.frozen or body.consciousness<=0: return false
     var off=arm.other_arm
     if not ArmState.available(arm) or not ArmState.available(off):
-        message("Дождись завершения действия")
+        message("Wait for the action to finish")
         return false
     if item is PAPERS:
         item.mount_item.emit(arm,off)
         opened=item.contents_canvas.visible
         for label in item.contents_canvas.find_children("*","Label",true,false):
             if "LMB" in label.text:
-                label.text="RT — переместить\nLT — рассмотреть\nRT дважды — забрать\nB — закрыть"
+                label.text="Trigger — Drag\nLeft Grip — Inspect\nDouble trigger press — Take\nB — Close"
         return opened
     transfer(body,arm)
     return false
@@ -97,10 +97,10 @@ func transfer(body,arm):
     if item is BAG:
         if body.team!=2: return false
         if not item.holding_up:
-            message("Удерживай триггер сумки и нажми X + A")
+            message("Hold the bag trigger and press X + A")
             return false
         if not off.attached_item and item.cash<item.cash_step_amount:
-            message("В сумке недостаточно денег")
+            message("Not enough cash in the bag")
             return false
     elif item.owner_id!=body.get_node("/root/Network").steam_id: return false
     if item.grabbing_in_progress or (off.attached_item and not off.attached_item.is_in_group("valuable")): return false

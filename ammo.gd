@@ -9,7 +9,7 @@ func setup(parent):
         label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
         label.font_size=42
         label.outline_size=10
-        label.outline_modulate=Color("09111a")
+        label.outline_modulate=Color("101010")
         label.no_depth_test=true
         label.render_priority=8
         label.hide()
@@ -31,7 +31,7 @@ func update(body,head,show_in_world):
         var value=str(count)+" / "+str(capacity)
         if label.text!=value:
             label.text=value
-            label.modulate=Color("ff6558") if count==0 else (Color("ffc65a") if count*4<=capacity else Color("94ffed"))
+            label.modulate=Color("ff6558") if count==0 else (Color("ffc65a") if count*4<=capacity else Color.WHITE)
         var side=-1.0 if i==0 else 1.0
         var eye=head.global_transform
         var pos=item.global_position+eye.basis.y*0.102+eye.basis.x*(0.059*side)

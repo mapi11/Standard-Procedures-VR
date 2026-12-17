@@ -7,10 +7,6 @@ var wait_release=false
 var previous_b=false
 var opened_by_combo=false
 var guide
-var digit=4
-var stick_down=false
-var clicked=false
-var erase=false
 var canvas
 var original=Transform2D.IDENTITY
 
@@ -40,7 +36,7 @@ func setup(head):
     guide.outline_size=9
     guide.no_depth_test=true
     guide.render_priority=125
-    guide.modulate=Color("82ffea")
+    guide.modulate=Color.WHITE
     guide.hide()
     head.add_child(guide)
 
@@ -69,14 +65,9 @@ func update(body,popup,combo,b,select):
         wait_release=true
     active=phone.contents_canvas.visible
     layout(phone)
-    if not shown and active:
-        clicked=true
-        digit=4
-        erase=false
-        stick_down=false
     if guide and active:
-        guide.text="Стик — цифра   RT / A — ввод   LT — очистить   B — закрыть" if phone.is_in_capture_point else "Нет сигнала  ·  B — закрыть"
-        if phone.number_dialed: guide.text="Номер набран  ·  B — закрыть, затем удерживай триггер руки с телефоном"
+        guide.text="B  ·  Close" if phone.is_in_capture_point else "No signal  ·  B to close"
+        if phone.number_dialed: guide.text="Press B to close, then hold the phone trigger to call"
         guide.show()
     return shown or active or edge
 
@@ -84,35 +75,9 @@ func hint(body):
     var side=find_arm(body)
     if not side: return ""
     var phone=side.attached_item
-    if not phone.is_in_capture_point: return "VIP   ·   Подойди к точке связи"
+    if not phone.is_in_capture_point: return "VIP   ·   Move to the call point"
     if phone.is_held_to_ear:
-        return "Не отпускай триггер   ·   %.1f с" % phone.respond_timer.time_left
+        return "Keep holding the trigger   ·   %.1f s" % phone.respond_timer.time_left
     if phone.number_dialed:
-        return "Звонок   ·   Удерживай "+("правый" if side==body.armR_manager else "левый")+" триггер"
-    return "VIP   ·   X + A — набрать номер"
-
-func keypad(touch,stick,press,clear_key):
-    var phone=arm.attached_item
-    if stick.length()<0.34: stick_down=false
-    if stick.length()>0.62 and not stick_down:
-        stick_down=true
-        if abs(stick.y)>abs(stick.x):
-            if digit==9: digit=7 if stick.y>0 else 1
-            elif stick.y>0: digit=digit-3 if digit>=3 else 9
-            else: digit=digit+3 if digit<6 else 9
-        elif digit!=9:
-            digit=digit-digit%3+posmod(digit%3+(1 if stick.x>0 else -1),3)
-    var key=phone.button_container.get_child(digit)
-    touch.cursor=key.get_global_transform_with_canvas()*(key.size*0.5)
-    touch.pointer.position=touch.cursor-Vector2(6,6)
-    touch.pointer.show()
-    if not wait_release and phone.is_in_capture_point and not phone.number_dialed:
-        if press and not clicked and not key.disabled: key.pressed.emit()
-        elif clear_key and not erase and not phone.clear_button.disabled: phone.clear_button.pressed.emit()
-        var line=""
-        for num in phone.phone_numbers:
-            if not phone.answered_phone_numbers.has(num): line+=num+"   "
-        guide.text=line.strip_edges()+"\n"+phone.current_entered_numbers+"   [ "+str((digit+1)%10)+" ]\nСтик — цифра   RT / A — ввод   LT — очистить   B — закрыть"
-        guide.position.y=-0.32
-    clicked=press
-    erase=clear_key
+        return "Call   ·   Hold "+("RT" if side==body.armR_manager else "LT")
+    return "VIP   ·   X + A — Dial"

@@ -13,13 +13,13 @@ var hover_hand=1
 var prev_buttons=[false,false]
 var held={}
 var cursor=Vector2.ZERO
-var pointer:ColorRect
+
 var flat=true
 var inventory=false
-var ray=true
+
 var last_y=false
 var wait_y_release=false
-var last_rc=false
+
 var swap_combo=false
 var pressed_ui=false
 var locked=false
@@ -38,16 +38,19 @@ var place_panel=false
 var navigating=false
 var scroll_wait=0.0
 
+class PixelCursor:
+    extends Control
+    const WIDTHS=[3,5,7,7,7,5,3]
+    func _draw():
+        for border in [1,0]:
+            for y in WIDTHS.size():
+                var w=WIDTHS[y]
+                draw_rect(Rect2(8-w-border,1+y*2-border,2*w+2*border,2+2*border),Color.BLACK if border else Color.WHITE)
+
 func setup(origin):
     var overlay=CanvasLayer.new()
     overlay.layer=125
     add_child(overlay)
-    pointer=ColorRect.new()
-    pointer.size=Vector2(12,12)
-    pointer.color=Color.CYAN
-    pointer.mouse_filter=Control.MOUSE_FILTER_IGNORE
-    pointer.hide()
-    overlay.add_child(pointer)
     pack.setup(overlay)
     for side in ["left_hand","right_hand"]:
         var pad=XRController3D.new()
@@ -66,16 +69,15 @@ func setup(origin):
         beam.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         var mat=StandardMaterial3D.new()
         mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-        mat.albedo_color=Color("69ffd6") if beams.is_empty() else Color("69caff")
+        mat.albedo_color=Color.WHITE
         mat.no_depth_test=true
         mat.render_priority=123
         beam.material_override=mat
         beam.hide()
         ray_node.add_child(beam)
         beams.append(beam)
-        var tip=ColorRect.new()
-        tip.color=mat.albedo_color
-        tip.size=Vector2(9,9)
+        var tip=PixelCursor.new()
+        tip.size=Vector2(16,16)
         tip.mouse_filter=Control.MOUSE_FILTER_IGNORE
         tip.hide()
         overlay.add_child(tip)
@@ -155,35 +157,36 @@ func point_on_panel(panel,i):
     beam.show()
     return uv*get_viewport().get_visible_rect().size
 
-func aim_ui(dt,vr,right,rc,lc,lt,rt,a):
+func aim_ui(dt,vr,lt,rt,a):
     var buttons=[lt,rt]
     var captured=owner_hand>=0
-    if not captured:
-        if rc and not last_rc and not lc: ray=not ray
-        if right.length()>0.2: ray=false
     for i in 2:
-        hits[i]=point_on_panel(vr.panel,i) if ray else null
+        hits[i]=point_on_panel(vr.panel,i)
     if not captured and hits[hover_hand]==null and hits[1-hover_hand]!=null: hover_hand=1-hover_hand
     if not captured and not locked and not hud.funds.inspecting and not hud.vip.wait_release:
         for i in 2:
-            if buttons[i] and not prev_buttons[i] and (not ray or hits[i]!=null):
+            if buttons[i] and not prev_buttons[i] and hits[i]!=null:
                 owner_hand=i
                 hover_hand=i
                 break
     prev_buttons=buttons
-    for i in 2:
-        if hits[i]!=null and i!=hover_hand:
-            tips[i].position=hits[i]-tips[i].size*0.5
-            tips[i].show()
     var dst=hits[hover_hand]
     if dst!=null:
         var factor=1.0 if (not captured and owner_hand>=0) or cursor.distance_to(dst)>70 else 1.0-exp(-65.0*dt)
         motion((dst-cursor)*factor,true)
-    var select=a and (not ray or dst!=null)
+    for i in 2:
+        if hits[i]==null: continue
+        var pressed=buttons[i] or (a and i==hover_hand)
+        var shade=Color("858585") if pressed else Color.WHITE
+        beams[i].material_override.albedo_color=shade
+        tips[i].modulate=shade
+        tips[i].position=((cursor if i==hover_hand else hits[i])-tips[i].size*0.5).round()
+        tips[i].show()
+    var select=a and dst!=null
     if owner_hand>=0:
         select=buttons[owner_hand]
-        if not select or (ray and dst==null):
-            if ray and dst==null:
+        if not select or (dst==null):
+            if dst==null:
                 pack.reset()
                 if pressed_ui: motion(Vector2(-1,-1)-cursor,true)
             owner_hand=-1
@@ -192,13 +195,8 @@ func aim_ui(dt,vr,right,rc,lc,lt,rt,a):
     if locked: return lt or rt or a
     return select
 
-func menu_input(dt,vr,right,left,select,rc,lc,body):
-    if not ray and right.length()>0.16:
-        var speed=850.0 if inventory else 1100.0
-        motion(Vector2(right.x,-right.y)*right.length()*dt*speed,true)
-    elif select!=pressed_ui: motion(Vector2.ZERO,true)
-    pointer.show()
-    pointer.position=cursor-Vector2(6,6)
+func menu_input(dt,left,select,body):
+    if select!=pressed_ui: motion(Vector2.ZERO,true)
     if hud.vip.wait_release: return
     if locked:
         if not select: locked=false
@@ -206,7 +204,6 @@ func menu_input(dt,vr,right,left,select,rc,lc,body):
         if pack.update(body,cursor,select):
             pads[hover_hand].trigger_haptic_pulse("haptic",0,0.35,0.045,0)
     elif select!=pressed_ui: click(select)
-    pointer.color=Color.ORANGE if pressed_ui or pack.drag else Color.CYAN
     scroll_wait-=dt
     if not navigating and abs(left.y)>0.65 and scroll_wait<=0 and not pressed_ui and not inventory:
         var code=MOUSE_BUTTON_WHEEL_UP if left.y>0 else MOUSE_BUTTON_WHEEL_DOWN
@@ -233,7 +230,6 @@ func tick(dt,vr,body):
         release_all()
         flat=not vr.enabled
         inventory=false
-        pointer.hide()
         return
     var x=l.is_button_pressed("ax_button")
     var y=l.is_button_pressed("by_button")
@@ -258,7 +254,7 @@ func tick(dt,vr,body):
     var p=body.player if body else null
     var popup=p and (p.pause_menu.visible or p.buy_menu_active or p.admin_menu_active or p.is_typing)
     var phone_ui=hud.vip.update(body,popup or inventory,x and a,b,rt or a or lt)
-    var wallet_ui=hud.funds.update(self,body,popup or inventory or phone_ui or hud.vip.arm!=null or not vr.enabled or hud.opened,x and a,b,lg if ray else lt)
+    var wallet_ui=hud.funds.update(self,body,popup or inventory or phone_ui or hud.vip.arm!=null or not vr.enabled or hud.opened,x and a,b,lg)
     if phone_ui or wallet_ui:
         controls.suppress_b=true
         controls.used=true
@@ -286,9 +282,7 @@ func tick(dt,vr,body):
         flat=ui
         cursor=get_viewport().get_visible_rect().size*0.5
         locked=rt or lt or a
-        if ui: ray=true
     if cursor==Vector2.ZERO: cursor=get_viewport().get_visible_rect().size*0.5
-    pointer.hide()
     # Keep a continuous press across UI transitions. B from X+B is not Back.
     if not b: buy_down=false
     if not ui and x and b and not back_down: buy_down=true
@@ -313,23 +307,15 @@ func tick(dt,vr,body):
         action("decrement_movement_mode",nav and lg)
     navigating=nav
     action("show_inventory",inventory)
-    var select=aim_ui(dt,vr,right,rc,lc,lt,rt,a) if ui else false
+    var select=aim_ui(dt,vr,lt,rt,a) if ui else false
     for i in 2:
         var squeezed=lg if i==0 else rg
         if squeezed and not inv_down[i] and inventory and not pressed_ui and not rt and not lt and not a:
-            if not ray or hits[i]!=null: pack.grip(body,i,hits[i] if ray else cursor)
+            if hits[i]!=null: pack.grip(body,i,hits[i])
         inv_down[i]=squeezed
-    if hud.vip.active and ray:
-        hud.vip.guide.text=hud.vip.guide.text.replace("Стик — цифра   RT / A — ввод   LT — очистить","Луч + триггер — ввод")
-    if hud.vip.active and (not ray or not vr.panel):
-        hud.vip.keypad(self,right,rt or a,lt)
-        last_rc=rc
-        return
     if ui:
-        menu_input(dt,vr,right,left,select and not hud.funds.inspecting,rc,lc,body)
-        last_rc=rc
+        menu_input(dt,left,select and not hud.funds.inspecting,body)
         return
-    last_rc=rc
     if locked and not (rt or a): locked=false
     action("forward",left.y>0.32)
     action("back",left.y< -0.32)
