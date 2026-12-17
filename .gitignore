@@ -9,11 +9,11 @@
 !/Viewer.cmd
 !/LICENSE
 !/assets/
-!/assets/logo.png
+!/assets/poster.png
+!/assets/icon.png
+!/assets/Standard-Procedures-VR.ico
 !/assets/download-*.svg
 !/Standard-Procedures-VR.zip
 !/package.ps1
 !/assets/demos/
 !/assets/demos/*.gif
-!/assets/demos/update.ps1
-!/assets/demos/README.md

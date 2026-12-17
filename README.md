@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" width="240" alt="Standard Procedures VR">
+  <img src="assets/poster.png" width="240" alt="Standard Procedures VR">
 </p>
 
 <p align="center">
@@ -11,10 +11,22 @@ Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first
 
 [Русская инструкция](Управление.md) · [Controls](#controls) · [Troubleshooting](#troubleshooting)
 
-> **Release 1.0** · Unofficial PC VR mod. The ZIP contains the mod files only. No Git, Godot editor or build tools required.
+> **[Release 1.0](https://github.com/mapi11/Standard-Procedures-VR/releases/tag/v1.0)** · Unofficial PC VR mod. The ZIP contains the mod files only. No Git, Godot editor or build tools required.
 
-<!-- demos:start -->
-<!-- demos:end -->
+## Gameplay
+
+| Hand tracking | Reload and fire | Inventory |
+| :--- | :--- | :--- |
+| [![Hand tracking](assets/demos/hands.gif)](assets/demos/hands.gif)<br>Move and rotate each wrist independently. | [![Reload and fire](assets/demos/reload.gif)](assets/demos/reload.gif)<br>Seat a fresh magazine, rack the bolt and fire. | [![Inventory](assets/demos/inventory.gif)](assets/demos/inventory.gif)<br>Point at an item and hold the trigger to drag it. |
+
+| Grenade throw | Melee | Recovery |
+| :--- | :--- | :--- |
+| [![Grenade throw](assets/demos/throw.gif)](assets/demos/throw.gif)<br>Pull the pin and release Grip during the swing. | [![Melee](assets/demos/melee.gif)](assets/demos/melee.gif)<br>Hold the trigger and swing your weapon to strike. | [![Recovery](assets/demos/healing.gif)](assets/demos/healing.gif)<br>Watch the red haze clear as your vision returns. |
+
+| Hostage commands | Cash bag | VIP phone |
+| :--- | :--- | :--- |
+| [![Hostage commands](assets/demos/hostage.gif)](assets/demos/hostage.gif)<br>Signal the hostage to follow you out of the building. | [![Cash bag](assets/demos/cash.gif)](assets/demos/cash.gif)<br>Reach into the bag and take out a bundle of cash. | [![VIP phone](assets/demos/vip.gif)](assets/demos/vip.gif)<br>Dial the number from the note, then raise the phone to call. |
+
 
 ## Before you download
 
@@ -43,6 +55,10 @@ D:\Games\SPVR\
 ├── touch.gd
 └── ... remaining game and mod files
 ```
+
+<a href="assets/icon.png"><img src="assets/icon.png" width="48" alt="Standard Procedures VR"></a> **Windows shortcut** · [Download the icon (.ico)](https://github.com/mapi11/Standard-Procedures-VR/raw/refs/heads/main/assets/Standard-Procedures-VR.ico)
+
+Create a shortcut to `StartVR.cmd`. Open the shortcut’s **Properties → Shortcut → Change Icon** and select the downloaded `.ico` file.
 
 ## Connect and launch
 
