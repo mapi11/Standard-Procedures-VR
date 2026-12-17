@@ -126,6 +126,37 @@ func eye_anchor(body,cam):
         return body.head.to_global(NEUTRAL)
     return cam.global_position
 
+# Hide only the desktop controls. Keep the paperdoll viewport and inventory
+# nodes active so the XR sprites still receive live textures.
+var desktop_ui
+var desktop_panels=[]
+var desktop_colors=[]
+
+func desktop_hud(body,show_inventory):
+    var ui=body.user_interface if is_instance_valid(body) else null
+    if not is_instance_valid(ui) or ui!=desktop_ui or not is_instance_valid(desktop_ui):
+        for i in desktop_panels.size():
+            if is_instance_valid(desktop_panels[i]):
+                desktop_panels[i].modulate=desktop_colors[i]
+        desktop_panels.clear()
+        desktop_colors.clear()
+        desktop_ui=null
+        if not is_instance_valid(ui): return
+        desktop_ui=ui
+        for path in ["ui_canvas/vitals","ui_canvas/inventory_display"]:
+            var node=ui.get_node_or_null(path)
+            desktop_panels.append(node)
+            desktop_colors.append(node.modulate if node else Color.WHITE)
+    for i in desktop_panels.size():
+        var node=desktop_panels[i]
+        if not is_instance_valid(node): continue
+        var color=desktop_colors[i]
+        if i==0 or not show_inventory: color.a=0.0
+        if node.modulate!=color: node.modulate=color
+
+func _exit_tree():
+    desktop_hud(null,false)
+
 func _process(dt):
     if not head:
         hands.tick(dt,self)
@@ -139,6 +170,7 @@ func _process(dt):
     previous=pressed
     enabled=cam!=null and (body!=null or manual)
     touch.tick(dt,self,body)
+    desktop_hud(body if enabled else null,touch.inventory)
     var in_world=enabled and (not touch.flat or touch.inventory)
     panel.visible=not in_world or touch.inventory
     touch.hud.draw(body,in_world and not panel.visible)
