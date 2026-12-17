@@ -2,7 +2,9 @@
   <img src="assets/logo.png" width="300" alt="Standard Procedures VR">
 </p>
 
-**Download for Windows** · [Standart-Procedures-VR.zip](https://github.com/mapi11/Standart-Procedures-VR/raw/refs/heads/main/Standart-Procedures-VR.zip)
+<p align="center">
+  <a href="https://github.com/mapi11/Standart-Procedures-VR/raw/refs/heads/main/Standart-Procedures-VR.zip"><img src="assets/download-en.svg" width="236" alt="Download Standart-Procedures-VR.zip"></a>
+</p>
 
 Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first-person PC VR. Aim with your hands, reload with both controllers, drag inventory items with a ray and use the game's physical grab system.
 
@@ -117,3 +119,7 @@ The mod changes hand physics and interactions. Permission on public servers is u
 **Update:** Close the game. To avoid stale scripts, make a fresh VR copy from the updated Steam installation and repeat the ZIP installation. Steam updates the original installation separately.
 
 **Uninstall:** Return to the original Steam installation. If you made a dedicated VR copy, back up anything you want to keep and remove only that copy.
+
+## License
+
+The mod code and documentation are available under the [MIT License](LICENSE). The game, its assets, trademarks and the project artwork are excluded.

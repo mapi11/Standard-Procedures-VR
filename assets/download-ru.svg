@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="56" viewBox="0 0 320 56" role="img">
-  <title>Скачать Standart-Procedures-VR для Windows (ZIP)</title>
-  <rect x="1" y="1" width="318" height="54" rx="8" fill="#b51119" stroke="#ef3940" stroke-width="2"/>
-  <path d="M29 15v18m-8-8 8 8 8-8M17 34v6h24v-6" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M236 12v32" stroke="#ff8888"/>
-  <g fill="white" font-family="Arial, Helvetica, sans-serif" font-weight="bold" text-anchor="middle">
-    <text x="142" y="35" font-size="18">СКАЧАТЬ МОД</text>
-    <text x="277" y="34" font-size="16">.ZIP</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="42" viewBox="0 0 236 42" role="img">
+  <title>Скачать Standart-Procedures-VR.zip</title>
+  <rect x=".5" y=".5" width="235" height="41" rx="7" fill="#30343a" stroke="#656b73"/>
+  <path d="M22 12v13m-5-5 5 5 5-5m-13 5v4h16v-4" fill="none" stroke="#f6f8fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M178 10v22" stroke="#656b73"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <text x="105" y="26" fill="#f6f8fa" font-size="16" font-weight="600">Скачать мод</text>
+    <text x="207" y="26" fill="#d1d5da" font-size="14">.zip</text>
   </g>
 </svg>
