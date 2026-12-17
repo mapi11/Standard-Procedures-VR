@@ -27,6 +27,9 @@ Use the original installation to play without the mod. To update the VR copy, cl
 | Inventory / gesture menu | Tap / hold Y |
 | Menu and inventory | Aim either controller and press its trigger. Hold to drag, release to drop. |
 | Pointer feedback | White when aiming, gray while pressed. Use the left stick to scroll. |
+| Kick / fall into ragdoll | Tap / hold left stick click for 0.65 s |
+| Reach while down | Hold either trigger and move that hand to a fixed surface. Release to let go. |
+| Get up | B |
 | Recenter | Click both sticks together |
 
 ## Установка на русском

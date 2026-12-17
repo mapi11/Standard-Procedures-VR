@@ -10,6 +10,7 @@ var chosen=0
 var recenter=false
 var crouch_time=0.0
 var suppress_b=false
+var stick_time=0.0
 var kick_pending=false
 var kick_blocked=false
 
@@ -28,6 +29,7 @@ func clear(touch):
     for key in pulse: touch.action(key,false)
     pulse.clear()
     touch.hud.selected=-1
+    stick_time=0.0
     kick_pending=false
     kick_blocked=false
     if is_instance_valid(hint): hint.hide()
@@ -96,11 +98,19 @@ func crouch(touch,body,b,lc,center,x,dt):
     if not b: suppress_b=false
     if x and b: suppress_b=true
     # The game binds G to toggle_flashlight, which calls Human.kick().
+    if not lc or center or x: stick_time=0.0
     if center or x:
         kick_blocked=true
         kick_pending=false
     elif lc and not kick_blocked:
         kick_pending=true
+        stick_time+=dt
+        if stick_time>=0.65:
+            kick_pending=false
+            kick_blocked=true
+            if body and body.alive and not body.is_ragdoll and not body.forced_ragdoll and not body.is_stunned and not body.frozen and body.consciousness>0:
+                tap(touch,"force_ragdoll")
+                print("SPVR ragdoll H")
     if not lc:
         kick_blocked=false
         if kick_pending:

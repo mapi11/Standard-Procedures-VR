@@ -45,7 +45,7 @@ func _physics_process(dt):
         reset()
         return
     var body=local_body()
-    if not body or not body.alive or body.is_bound or body.is_arrested or body.is_stunned or body.is_ragdoll or body.frozen or body.consciousness<=0:
+    if not body or not body.alive or body.is_bound or body.is_arrested or body.is_stunned or body.frozen or body.consciousness<=0:
         reset()
         return
     if pilot!=body.get_instance_id():
@@ -74,6 +74,15 @@ func _physics_process(dt):
         var palm=arm.hand.to_global(Vector3(0,0.11,0))
         if not pose.is_finite():
             motion[i].clear()
+            continue
+        if body.is_ragdoll:
+            # Leave passive limbs and existing grab joints to the game's physics.
+            motion[i].clear()
+            waiting[i]=false
+            gestures.pulls[i]={}
+            down[i]=true
+            if not vr.touch.inventory:
+                reach_prone(arm,pose,dt,pad)
             continue
         if vr.touch.inventory:
             motion[i].clear()
@@ -149,6 +158,13 @@ func reset():
     waiting=[false,false]
     down=[true,true]
     pending.clear()
+
+func reach_prone(arm,pose,dt,pad):
+    if not (pad.get_float("trigger")>0.42 or pad.is_button_pressed("trigger_click")): return
+    if arm.is_throwing or arm.is_actively_throwing: return
+    if is_instance_valid(arm.human.get("grabbed_object_"+arm.direction)): return
+    if arm.attached_item and not ArmState.available(arm): return
+    drive(arm,pose,dt,arm.human.clamped_consciousness)
 
 func wrist_target(pose,shoulder):
     # Local +Y along fingers and barrel, +Z up. The grasp volume is 11 cm in front of the wrist.
