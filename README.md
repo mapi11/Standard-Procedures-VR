@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/mapi11/Standart-Procedures-VR/raw/refs/heads/main/Standart-Procedures-VR.zip"><img src="assets/download-gray-en.svg" width="236" alt="Download Standart-Procedures-VR.zip"></a><br>
+  <a href="https://github.com/mapi11/Standard-Procedures-VR/raw/refs/heads/main/Standard-Procedures-VR.zip"><img src="assets/download-gray-en.svg" width="236" alt="Download Standard-Procedures-VR.zip"></a><br>
   Extract the ZIP into your VR copy of the game, then run <code>StartVR.cmd</code>.
 </p>
 
@@ -22,13 +22,13 @@ Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first
 | --- | --- |
 | PC | VR-ready Windows 10 or 11 PC with Vulkan graphics support and the Steam version of Standard Procedures installed. Allow space for a second copy of the game. |
 | Tested setup | Meta Quest 3, two tracked controllers, [Virtual Desktop](https://www.vrdesktop.net/) and VirtualDesktopXR (VDXR). The game runs on your PC. |
-| Other headsets | [PICO 4 supports Virtual Desktop](https://store-global.picoxr.com/en/detail/1/3540). Standart-Procedures-VR has not been tested on PICO 4 or other OpenXR headsets. Button mappings, hand angles and pointer tracking may differ. |
+| Other headsets | [PICO 4 supports Virtual Desktop](https://store-global.picoxr.com/en/detail/1/3540). Standard-Procedures-VR has not been tested on PICO 4 or other OpenXR headsets. Button mappings, hand angles and pointer tracking may differ. |
 
 ## Install
 
 1. **Find the game.** Close it. In Steam, open Library, right-click **Standard Procedures** and choose **Manage → Browse local files**. Confirm that you see `Standard_Procedures.exe`.
 2. **Make a VR copy.** Copy the entire game folder to a separate writable location such as `D:\Games\SPVR`. Keep the original Steam installation for desktop play. Start with an unmodified copy. If you already have an `override.cfg` from another mod, keep it separate.
-3. **Download [Standart-Procedures-VR.zip](https://github.com/mapi11/Standart-Procedures-VR/raw/refs/heads/main/Standart-Procedures-VR.zip).** The green **Code → Download ZIP** menu downloads a source archive with an extra folder.
+3. **Download [Standard-Procedures-VR.zip](https://github.com/mapi11/Standard-Procedures-VR/raw/refs/heads/main/Standard-Procedures-VR.zip).** The green **Code → Download ZIP** menu downloads a source archive with an extra folder.
 4. **Extract directly into the VR copy.** Right-click the downloaded ZIP, choose **Extract All** and browse to the folder containing `Standard_Procedures.exe`. Select that folder as the destination, without adding a subfolder. Check that `StartVR.cmd` is next to the EXE.
 
 Example layout (partial)
@@ -116,7 +116,7 @@ The mod changes hand physics and interactions. Permission on public servers is u
 | Missing hands or rays | Wake both controllers, point them at the panel and recenter. Check `SPVR grip tracking L/R` in the log. On other headsets, check the OpenXR controller bindings. |
 | No log or no SPVR entries | Check the VR folder is writable and contains `override.cfg`, `quest.gd` and the other scripts. Look for an extra nested ZIP folder. |
 
-[Report a problem](https://github.com/mapi11/Standart-Procedures-VR/issues) with your game version, headset, runtime, steps to reproduce and relevant lines from `spvr.log` in the VR folder. Remove personal paths and player identifiers first.
+[Report a problem](https://github.com/mapi11/Standard-Procedures-VR/issues) with your game version, headset, runtime, steps to reproduce and relevant lines from `spvr.log` in the VR folder. Remove personal paths and player identifiers first.
 
 ## Update or uninstall
 
@@ -125,7 +125,7 @@ The mod changes hand physics and interactions. Permission on public servers is u
 **Uninstall:** Return to the original Steam installation. If you made a dedicated VR copy, back up anything you want to keep and remove only that copy.
 
 <p align="center">
-  <a href="https://github.com/mapi11/Standart-Procedures-VR/raw/refs/heads/main/Standart-Procedures-VR.zip"><img src="assets/download-gray-en.svg" width="236" alt="Download Standart-Procedures-VR.zip"></a>
+  <a href="https://github.com/mapi11/Standard-Procedures-VR/raw/refs/heads/main/Standard-Procedures-VR.zip"><img src="assets/download-gray-en.svg" width="236" alt="Download Standard-Procedures-VR.zip"></a>
 </p>
 
 ## License

@@ -8,9 +8,9 @@ try {
     if ($files -notcontains 'StartVR.cmd' -or $files -notcontains 'quest.gd' -or $files -notcontains 'override.cfg' -or ($files -match '/')) {
         throw 'Check the mod file layout.'
     }
-    git archive --format=zip --output=Standart-Procedures-VR.zip $tree -- @files
+    git archive --format=zip --output=Standard-Procedures-VR.zip $tree -- @files
     if ($LASTEXITCODE -ne 0) { throw 'Archive creation failed.' }
-    Write-Output "Built Standart-Procedures-VR.zip with $($files.Count) files. Stage the ZIP before committing."
+    Write-Output "Built Standard-Procedures-VR.zip with $($files.Count) files. Stage the ZIP before committing."
 } finally {
     Pop-Location
 }
