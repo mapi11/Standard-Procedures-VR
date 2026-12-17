@@ -1,0 +1,188 @@
+extends Node
+
+var touch=preload("res://touch.gd").new()
+var hands=preload("res://poses.gd").new()
+var grip=preload("res://grab.gd").new()
+var ammo=preload("res://ammo.gd").new()
+var auto_center=false
+var focus_frames=0
+var view: SubViewport
+var origin: XROrigin3D
+var head: XRCamera3D
+var base := Vector3.ZERO
+var centered := false
+var previous := false
+var enabled := false
+var annotations=preload("res://annotations.gd").new()
+var panel_valid=false
+var panel_kind=""
+var panel: MeshInstance3D
+
+func _ready():
+    print("SPVR Hands 1.2 loaded")
+    process_mode=Node.PROCESS_MODE_ALWAYS
+    add_child(hands)
+    set_process(hands.share)
+    var xr := XRServer.find_interface("OpenXR")
+    if not xr or not xr.is_initialized():
+        print("SPVR: OpenXR unavailable")
+        return
+    process_mode = Node.PROCESS_MODE_ALWAYS
+    process_priority = 10000
+    DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+    view = SubViewport.new()
+    view.size = xr.get_render_target_size()
+    view.use_xr = true
+    view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+    add_child(view)
+    origin = XROrigin3D.new()
+    view.add_child(origin)
+    head = XRCamera3D.new()
+    origin.add_child(head)
+    ammo.setup(origin)
+    touch.hud.setup(head)
+    get_window().focus_entered.connect(request_center)
+    xr.session_focussed.connect(request_center)
+    xr.pose_recentered.connect(request_center)
+    xr.user_presence_changed.connect(presence_changed)
+    add_child(touch)
+    touch.setup(origin)
+    touch.controls.setup(head)
+    grip.vr=self
+    add_child(grip)
+    panel = MeshInstance3D.new()
+    var quad := QuadMesh.new()
+    quad.size = Vector2(1.6, 0.9)
+    panel.mesh = quad
+    var mat := StandardMaterial3D.new()
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    mat.albedo_texture = get_tree().root.get_texture()
+    panel.material_override = mat
+    panel.layers = 1 << 19
+    panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    origin.add_child(panel)
+    touch.hud.vip.guide.reparent(panel,false)
+    touch.hud.vip.guide.position=Vector3(0,-0.36,0.02)
+    annotations.setup(self,head)
+    mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+    mat.no_depth_test=true
+    mat.render_priority=120
+    set_process(true)
+    print("SPVR: OpenXR ready")
+
+var heading=preload("res://heading.gd").new()
+var manual=false
+var state=""
+var masked
+var restore_layer=false
+
+func place_screen(kind):
+    if kind!=panel_kind or touch.place_panel: panel_valid=false
+    panel_kind=kind
+    touch.place_panel=false
+    if panel_valid or not panel.visible or not head.transform.is_finite(): return
+    var forward=-head.basis.z
+    forward.y=0
+    if forward.length_squared()<0.01: return
+    var facing=Basis.looking_at(forward.normalized(),Vector3.UP)
+    panel.transform=Transform3D(facing,head.position-facing.z*1.35)
+    panel_valid=not head.position.is_zero_approx()
+
+func request_center():
+    panel_valid=false
+    auto_center=true
+    focus_frames=2
+
+func presence_changed(present):
+    if present: request_center()
+
+func on_mode(next):
+    if next=="first person" and state!=next:
+        auto_center=true
+        focus_frames=0
+    state=next
+
+func center_position(position,manual_reset):
+    if not position.is_finite(): return
+    if not manual_reset:
+        if not auto_center or state!="first person": return
+        if focus_frames>0:
+            focus_frames-=1
+            return
+    base=position
+    centered=true
+    auto_center=false
+    focus_frames=0
+    print("SPVR recentered ", "full" if manual_reset else "position")
+
+func restore_camera():
+    if is_instance_valid(masked) and restore_layer: masked.set_cull_mask_value(20,true)
+    masked=null
+    restore_layer=false
+
+func eye_anchor(body,cam):
+    const NEUTRAL=Vector3(0,0.07,0.067)
+    if body.input_movement_state==2 or body.eyespoint.position.distance_squared_to(NEUTRAL)>0.000001:
+        return body.head.to_global(NEUTRAL)
+    return cam.global_position
+
+func _process(dt):
+    if not head:
+        hands.tick(dt,self)
+        return
+    var cam=get_tree().root.get_camera_3d()
+    var body=grip.local_body()
+    var pressed=Input.is_key_pressed(KEY_F8)
+    if pressed and not previous:
+        manual=not manual
+        centered=false
+    previous=pressed
+    enabled=cam!=null and (body!=null or manual)
+    touch.tick(dt,self,body)
+    var in_world=enabled and (not touch.flat or touch.inventory)
+    panel.visible=not in_world or touch.inventory
+    touch.hud.draw(body,in_world and not panel.visible)
+    var next="inventory" if touch.inventory and in_world else ("first person" if in_world else "menu")
+    var kind=next
+    if touch.hud.vip.active: kind="phone"
+    elif touch.hud.funds.opened: kind="wallet"
+    elif body and body.player and body.player.pause_menu.visible: kind="pause"
+    elif body and body.player and body.player.buy_menu_active: kind="buy"
+    place_screen(kind)
+    if state!=next:
+        on_mode(next)
+        print("SPVR mode ",state," | avatar=",body!=null," camera=",cam!=null)
+    var size=get_tree().root.get_visible_rect().size
+    if size.x>0:
+        var dims=Vector2(1.65,1.65*size.y/size.x)
+        if panel.mesh.size!=dims: panel.mesh.size=dims
+    if not in_world:
+        annotations.update(null,head,false)
+        ammo.update(null,head,false)
+        restore_camera()
+        head.cull_mask=1<<19
+        origin.global_transform=Transform3D(Basis.IDENTITY,Vector3(0,10000,0))
+        hands.tick(dt,self)
+        return
+    var calibrate=not centered or Input.is_key_pressed(KEY_F9)
+    center_position(head.position,calibrate)
+    if is_instance_valid(masked) and masked!=cam: restore_camera()
+    if not is_instance_valid(masked):
+        masked=cam
+        restore_layer=cam.get_cull_mask_value(20)
+        cam.set_cull_mask_value(20,false)
+    head.cull_mask=cam.cull_mask | (1<<19)
+    head.near=0.035
+    head.far=cam.far
+    head.environment=cam.environment
+    var anchor=cam.global_transform.orthonormalized()
+    if body:
+        # Desktop ADS lerps eyespoint toward the weapon. Never feed that
+        # displacement back into the XR origin and tracked weapon pose.
+        if body.alive and not body.is_ragdoll and is_instance_valid(body.head):
+            anchor.origin=eye_anchor(body,cam)
+        anchor.basis=heading.update(body,head.transform.basis,dt,calibrate,not touch.inventory and head.transform.is_finite())
+    origin.global_transform=anchor.translated_local(-base)
+    annotations.update(cam,head,not panel.visible and body!=null,body)
+    ammo.update(body,head,not panel.visible)
+    hands.tick(dt,self)

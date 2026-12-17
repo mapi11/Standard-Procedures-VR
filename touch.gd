@@ -1,0 +1,293 @@
+extends Node
+var hud=preload("res://hud.gd").new()
+var pack=preload("res://pack.gd").new()
+var controls=preload("res://movement.gd").new()
+var pads=[]
+var aims=[]
+var inv_down=[false,false]
+var aim
+var held={}
+var cursor=Vector2.ZERO
+var pointer:ColorRect
+var flat=true
+var inventory=false
+var ray=false
+var last_y=false
+var wait_y_release=false
+var last_rc=false
+var swap_combo=false
+var pressed_ui=false
+var locked=false
+var centered_sticks=false
+var swap_pending=false
+var last_click=0
+var last_pos=Vector2.ZERO
+var prev_track=""
+var body_id=0
+const Gestures=preload("res://gestures.gd")
+const Navigator=preload("res://levels/mechanics/security_camera_navigator.gd")
+var mount_down=false
+var buy_down=false
+var back_down=false
+var place_panel=false
+var navigating=false
+var scroll_wait=0.0
+
+func setup(origin):
+    var overlay=CanvasLayer.new()
+    overlay.layer=125
+    add_child(overlay)
+    pointer=ColorRect.new()
+    pointer.size=Vector2(12,12)
+    pointer.color=Color.CYAN
+    pointer.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    pointer.hide()
+    overlay.add_child(pointer)
+    pack.setup(overlay)
+    for side in ["left_hand","right_hand"]:
+        var pad=XRController3D.new()
+        pad.tracker=side
+        pad.pose="grip"
+        origin.add_child(pad)
+        pads.append(pad)
+        var ray_node=XRController3D.new()
+        ray_node.tracker=side
+        ray_node.pose="aim"
+        origin.add_child(ray_node)
+        aims.append(ray_node)
+    aim=aims[1]
+
+func action(a,down):
+    if held.get(a,false)==down: return
+    held[a]=down
+    if down: Input.action_press(a)
+    else: Input.action_release(a)
+
+func release_all(transition=false):
+    pack.reset()
+    if hud.funds.inspecting and not transition:
+        click(false,MOUSE_BUTTON_RIGHT)
+        hud.funds.inspecting=false
+    hud.clear()
+    controls.clear(self)
+    swap_pending=false
+    for a in held.keys():
+        if transition and a in ["menu","show_buy_menu"]: continue
+        action(a,false)
+    if pressed_ui: click(false)
+
+func _exit_tree():
+    release_all()
+
+func motion(d,absolute):
+    var size=get_viewport().get_visible_rect().size
+    cursor=(cursor+d).clamp(Vector2.ZERO,size-Vector2.ONE) if absolute else size*0.5
+    if absolute and inventory: return
+    var e=InputEventMouseMotion.new()
+    e.position=cursor
+    e.global_position=cursor
+    e.relative=d
+    e.screen_relative=d
+    if pressed_ui: e.button_mask=MOUSE_BUTTON_MASK_LEFT
+    get_viewport().push_input(e,true)
+
+func click(down,button=MOUSE_BUTTON_LEFT):
+    var e=InputEventMouseButton.new()
+    if button==MOUSE_BUTTON_LEFT:
+        pressed_ui=down
+        if down:
+            var now=Time.get_ticks_msec()
+            e.double_click=now-last_click<320 and cursor.distance_to(last_pos)<12
+            last_click=now
+            last_pos=cursor
+    e.position=cursor
+    e.global_position=cursor
+    e.button_index=button
+    e.pressed=down
+    if pressed_ui: e.button_mask=MOUSE_BUTTON_MASK_LEFT
+    get_viewport().push_input(e,true)
+    if down and button==MOUSE_BUTTON_LEFT:
+        var c=get_viewport().gui_get_hovered_control()
+        print("SPVR UI press ",cursor," target ",c.get_class() if c else "none")
+
+func point_on_panel(panel):
+    if not aim.get_has_tracking_data(): return null
+    var local=panel.global_transform.affine_inverse()*aim.global_transform
+    var dir=-local.basis.z
+    if dir.z>=-0.01: return null
+    var dist=-local.origin.z/dir.z
+    if dist<0: return null
+    var hit=local.origin+dir*dist
+    var uv=Vector2(hit.x,-hit.y)/panel.mesh.size+Vector2(0.5,0.5)
+    return uv.clamp(Vector2.ZERO,Vector2.ONE)*get_viewport().get_visible_rect().size
+
+func menu_input(dt,vr,right,left,select,rc,lc,body):
+    if rc and not last_rc and not lc: ray=not ray
+    var dst=point_on_panel(vr.panel) if ray else null
+    if right.length()>0.16:
+        ray=false
+        var speed=850.0 if inventory else 1100.0
+        motion(Vector2(right.x,-right.y)*right.length()*dt*speed,true)
+    elif dst!=null: motion(dst-cursor,true)
+    elif select!=pressed_ui: motion(Vector2.ZERO,true)
+    pointer.show()
+    pointer.position=cursor-Vector2(6,6)
+    if hud.vip.wait_release: return
+    if locked:
+        if not select: locked=false
+    elif inventory: pack.update(body,cursor,select)
+    elif select!=pressed_ui: click(select)
+    pointer.color=Color.ORANGE if pressed_ui or pack.drag else Color.CYAN
+    scroll_wait-=dt
+    if not navigating and abs(left.y)>0.65 and scroll_wait<=0 and not pressed_ui and not inventory:
+        var code=MOUSE_BUTTON_WHEEL_UP if left.y>0 else MOUSE_BUTTON_WHEEL_DOWN
+        click(true,code)
+        click(false,code)
+        scroll_wait=0.14
+
+func tick(dt,vr,body):
+    var l=pads[0]
+    var r=pads[1]
+    var tracking=str([l.get_has_tracking_data(),r.get_has_tracking_data()])
+    if prev_track!=tracking:
+        print("SPVR grip tracking L/R ",tracking)
+        prev_track=tracking
+    var id=body.get_instance_id() if body else 0
+    if id!=body_id:
+        release_all()
+        inventory=false
+        body_id=id
+        vr.centered=false
+    if not r.get_is_active() and not l.get_is_active():
+        release_all()
+        flat=not vr.enabled
+        inventory=false
+        pointer.hide()
+        return
+    var x=l.is_button_pressed("ax_button")
+    var y=l.is_button_pressed("by_button")
+    var a=r.is_button_pressed("ax_button")
+    var b=r.is_button_pressed("by_button")
+    var left=l.get_vector2("primary")
+    var right=r.get_vector2("primary")
+    var lc=l.is_button_pressed("primary_click")
+    var rc=r.is_button_pressed("primary_click")
+    var center=lc and rc
+    if center and not centered_sticks:
+        vr.centered=false
+        place_panel=true
+        centered_sticks=true
+        swap_pending=false
+    if not lc and not rc: centered_sticks=false
+    center=centered_sticks
+    var lt=l.get_float("trigger")>0.42 or l.is_button_pressed("trigger_click")
+    var rt=r.get_float("trigger")>0.42 or r.is_button_pressed("trigger_click")
+    var lg=l.get_float("grip")>0.55
+    var rg=r.get_float("grip")>0.55
+    var p=body.player if body else null
+    var popup=p and (p.pause_menu.visible or p.buy_menu_active or p.admin_menu_active or p.is_typing)
+    var phone_ui=hud.vip.update(body,popup or inventory,x and a,b,rt or a or lt)
+    var wallet_ui=hud.funds.update(self,body,popup or inventory or phone_ui or hud.vip.arm!=null or not vr.enabled or hud.opened,x and a,b,lt)
+    if phone_ui or wallet_ui:
+        controls.suppress_b=true
+        controls.used=true
+        controls.old_x=false
+        hud.selected=-1
+    var command=false
+    if not y: wait_y_release=false
+    if body and not wallet_ui and not phone_ui and not popup and not body.free_mouse_override and not inventory and vr.enabled and not wait_y_release:
+        var short_y=last_y and not y and not hud.opened and hud.timer>0
+        command=hud.commands(body,y,right,dt) or y
+        if short_y: inventory=true
+    elif inventory and y and not last_y:
+        inventory=false
+        wait_y_release=true
+    else:
+        hud.timer=0
+        hud.opened=false
+    last_y=y
+    if b and (inventory or popup or not body): controls.suppress_b=true
+    if not body or popup or (inventory and b): inventory=false
+    var ui=wallet_ui or phone_ui or not vr.enabled or inventory or popup or (body and body.free_mouse_override)
+    if not inventory and (pack.drag or pack.select_down): pack.reset()
+    if ui!=flat:
+        release_all(true)
+        flat=ui
+        cursor=get_viewport().get_visible_rect().size*0.5
+        locked=rt or a
+    if cursor==Vector2.ZERO: cursor=get_viewport().get_visible_rect().size*0.5
+    pointer.hide()
+    # Keep a continuous press across UI transitions. B from X+B is not Back.
+    if not b: buy_down=false
+    if not ui and x and b and not back_down: buy_down=true
+    var back=b and not buy_down and not x and (popup or not vr.enabled)
+    var menu=l.is_button_pressed("menu_button") or (back and (not back_down or held.get("menu",false)))
+    back_down=b
+    action("menu",menu)
+    action("show_buy_menu",buy_down and x and b)
+    var mount=x and a and not hud.vip.arm and not hud.funds.find_arm(body)
+    var mount_edge=mount and not mount_down
+    mount_down=mount
+    var nav=false
+    if not body:
+        var local=get_node("/root/Globals").get_player_by_id(get_node("/root/Network").steam_id)
+        nav=is_instance_valid(local) and local.avatar is Navigator and not local.pause_menu.visible
+    if navigating or nav:
+        action("forward",nav and left.y>0.32)
+        action("back",nav and left.y< -0.32)
+        action("left",nav and left.x< -0.32)
+        action("right",nav and left.x>0.32)
+        action("increment_movement_mode",nav and rg)
+        action("decrement_movement_mode",nav and lg)
+    navigating=nav
+    action("show_inventory",inventory)
+    for i in 2:
+        var squeezed=lg if i==0 else rg
+        if squeezed and not inv_down[i] and inventory and not pressed_ui and not rt and not a:
+            pack.grip(body,i,cursor)
+        inv_down[i]=squeezed
+    if hud.vip.active:
+        hud.vip.keypad(self,right,rt or a,lt)
+        last_rc=rc
+        return
+    if ui:
+        menu_input(dt,vr,right,left,(rt or a) and not hud.funds.inspecting,rc,lc,body)
+        last_rc=rc
+        return
+    last_rc=rc
+    if locked and not (rt or a): locked=false
+    action("forward",left.y>0.32)
+    action("back",left.y< -0.32)
+    action("left",left.x< -0.32)
+    action("right",left.x>0.32)
+    if command:
+        controls.used=true
+        controls.old_x=false
+        if is_instance_valid(controls.hint): controls.hint.hide()
+        right=Vector2.ZERO
+        x=false
+    var contextual=not command and not x and controls.old_x and not controls.used and not controls.chosen and is_instance_valid(hud.target)
+    if contextual: controls.used=true
+    controls.turn_and_select(self,body,right,x,a or b or lg or rg or rc or lc,dt)
+    action("swap_arm_priority",lg and not rg)
+    var use=contextual or (x and (lg or rg))
+    var handled=hud.interact(body,vr.head,use,lg and not rg)
+    action("grab",use and not handled and not contextual)
+    action("primary_item_action",rt and not locked and not hud.vip.wait_release)
+    action("alt_primary_item_action",lt and not hud.vip.wait_release)
+    action("jump",a and not locked and not x)
+    controls.crouch(self,body,b,lc,center,x,dt)
+    if center or x or command or swap_combo:
+        swap_pending=false
+    elif rc:
+        swap_pending=true
+    elif swap_pending:
+        swap_pending=false
+        controls.tap(self,"convenience_slot")
+        print("SPVR convenience Z")
+
+    action("mount_item",mount and x and not Gestures.special(body,mount_edge))
+    if x and rc and not center and not controls.pulse.has("swap_items") and not swap_combo:
+        controls.tap(self,"swap_items")
+    swap_combo=rc and (x or swap_combo)
+    action("transmit_voice",x and lc and not center)

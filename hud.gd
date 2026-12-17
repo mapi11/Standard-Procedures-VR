@@ -1,0 +1,241 @@
+extends RefCounted
+
+const DOOR=preload("res://objects/other/door/door.gd")
+const SWITCH=preload("res://objects/interactable/switch.gd")
+const MENU="human_user_interface/ui_canvas/hand_signal_menu"
+const NAMES=["Помахать","Указать","Тише","За мной","Стой","Отмена"]
+var doll:Sprite3D
+var status
+var slots=[]
+var icons=[]
+var funds=preload("res://funds.gd").new()
+var vip=preload("res://vip.gd").new()
+var selected=-1
+var prompt
+var wheel=[]
+
+var chosen=5
+var opened=false
+var timer=0.0
+var block=false
+var query=PhysicsShapeQueryParameters3D.new()
+var target
+var next_scan=0
+var was_use=false
+
+func label(head,x,y,size):
+    var n=Label3D.new()
+    n.font_size=40
+    n.outline_size=10
+    n.outline_modulate=Color("090f15")
+    n.pixel_size=size/40.0
+    n.position=Vector3(x,y,-1.15)
+    n.no_depth_test=true
+    n.render_priority=10
+    n.hide()
+    head.add_child(n)
+    return n
+
+func setup(head):
+    doll=Sprite3D.new()
+    doll.name="NativePaperdollVR"
+    doll.position=Vector3(-0.43,-0.208,-1.15)
+    doll.no_depth_test=true
+    doll.shaded=false
+    doll.render_priority=9
+    doll.hide()
+    head.add_child(doll)
+    status=label(head,0,-0.305,0.026)
+    vip.setup(head)
+    for i in 4:
+        slots.append(label(head,(i-1.5)*0.177,-0.403,0.019))
+        var sprite=Sprite3D.new()
+        sprite.position=Vector3((i-1.5)*0.177,-0.354,-1.15)
+        sprite.shaded=false
+        sprite.no_depth_test=true
+        sprite.render_priority=9
+        sprite.hide()
+        head.add_child(sprite)
+        icons.append(sprite)
+    prompt=label(head,0,-0.156,0.027)
+    for i in 6:
+        var angle=TAU*i/5
+        var v=Vector2(sin(angle)*0.235,cos(angle)*0.154) if i<5 else Vector2.ZERO
+        wheel.append(label(head,v.x,v.y,0.031))
+    var shape=SphereShape3D.new()
+    shape.radius=2
+    query.shape=shape
+    query.collide_with_bodies=false
+    query.collide_with_areas=true
+
+func display(n,value,color=Color.WHITE):
+    if n.text!=value: n.text=value
+    n.modulate=color
+    n.visible=not value.is_empty()
+
+func hide():
+    if not status: return
+    doll.hide()
+    doll.texture=null
+    status.hide()
+    prompt.hide()
+    for n in slots+wheel+icons: n.hide()
+
+func clear():
+    hide()
+    target=null
+    block=false
+    opened=false
+    timer=0
+    was_use=false
+    consumed=false
+
+func send_gesture(body,index):
+    var menu=body.get_node_or_null(MENU)
+    if not menu or index>=5 or body.is_arrested or body.is_ragdoll or not body.alive or not menu.cooldown_timer.is_stopped(): return
+    var e=InputEventAction.new()
+    e.action="hand_signal_menu"
+    e.pressed=true
+    menu._input(e)
+    menu.selected_action_index=index
+    e.pressed=false
+    menu._input(e)
+    print("SPVR signal ",NAMES[index])
+
+func commands(body,y,stick,dt):
+    if block:
+        block=stick.length()>0.35
+        return true
+    if y:
+        timer+=dt
+        if timer>=0.32:
+            opened=true
+            chosen=5
+            if stick.length()>0.53:
+                chosen=posmod(roundi(atan2(stick.x,stick.y)*5/TAU),5)
+    elif opened:
+        send_gesture(body,chosen)
+        opened=false
+        timer=0
+        block=true
+        return true
+    else: timer=0
+    return opened
+
+func kind(point):
+    if not is_instance_valid(point) or not point.is_inside_tree(): return ""
+    var parent=point.get_parent()
+    if parent is SWITCH: return "Свет"
+    if parent and parent.get_parent() and parent.get_parent().get_parent() is DOOR: return "Дверь"
+    return ""
+
+func visible_to(body,point):
+    if not is_instance_valid(point) or not point.enabled or point.duration>0: return false
+    var eye=body.pivot.interaction_point_area
+    if eye.global_position.distance_to(point.global_position)>body.pivot.grab_area.get_parent().spring_length: return false
+    eye.force_update_transform()
+    point.human_check_cast.force_update_transform()
+    return point.is_in_sight_of(eye)
+
+func scan(body,head):
+    var eye=body.pivot.interaction_point_area
+    var native=body.pivot.closest_interaction_point
+    query.collision_mask=body.pivot.grab_area.collision_mask
+    query.transform=Transform3D(Basis.IDENTITY,eye.global_position)
+    var best=null
+    var score=0.955
+    for hit in body.get_world_3d().direct_space_state.intersect_shape(query,48):
+        var p=hit.collider
+        if kind(p)=="": continue
+        var v=p.global_position-head.global_position
+        var s=-head.global_basis.z.dot(v.normalized())-v.length()*0.004
+        if p==native: s+=0.012
+        if s>score and visible_to(body,p):
+            score=s
+            best=p
+    return best
+
+func interact(body,head,use,alt):
+    var edge=use and not was_use
+    was_use=use
+    if not body or not head or not status: return false
+    if Time.get_ticks_msec()>=next_scan or edge:
+        target=scan(body,head)
+        next_scan=Time.get_ticks_msec()+65
+    if edge:
+        consumed=is_instance_valid(target)
+        if consumed and body.alive and not body.is_stunned and not body.is_arrested and not body.is_ragdoll and not body.is_bound and visible_to(body,target):
+            print("SPVR interact ",kind(target)," alt ",alt)
+            target.interacted_with.emit(body,alt)
+    if not use: consumed=false
+    return consumed
+
+var consumed=false
+
+func draw(body,show_ui):
+    if not status: return
+    if not show_ui or not body or not body.alive:
+        hide()
+        return
+    # Reuse the live injury viewport, including the native bone materials.
+    var ui=body.user_interface
+    var source=ui.paperdoll if is_instance_valid(ui) else null
+    var tex=source.texture if is_instance_valid(source) else null
+    if doll.texture!=tex:
+        doll.texture=tex
+        if tex:
+            doll.pixel_size=0.212/maxf(1,tex.get_width())
+            doll.flip_h=source.flip_h
+            doll.flip_v=source.flip_v
+    doll.visible=tex!=null
+    var info=""
+    var preview=body.inventory.inventory_item_preview
+    if preview and preview.inventory_item and is_instance_valid(preview.inventory_item.item):
+        var ammo=preview.inventory_item.item
+        if ammo.is_in_group("magazine"): info="R3  Маг. %d/%d" % [ammo.bullets_left,ammo.max_bullets]
+    display(status,info,Color("92f1db"))
+    for i in 4:
+        var cap=body.inventory.get("inventory_item_capture_slot_"+str(i+1))
+        var icon=cap.inventory_item
+        var source_icon=icon.item_icon_sprite if is_instance_valid(icon) and icon.item else null
+        var tex_icon=source_icon.texture if source_icon else null
+        var sprite=icons[i]
+        if sprite.texture!=tex_icon:
+            sprite.texture=tex_icon
+            if tex_icon:
+                sprite.pixel_size=minf(0.134/maxf(1,tex_icon.get_width()),0.065/maxf(1,tex_icon.get_height()))
+        sprite.visible=tex_icon!=null
+        var active=selected==i+1
+        var xy=[Vector2(0,0.12),Vector2(0.19,0),Vector2(0,-0.12),Vector2(-0.19,0)][i] if selected>=0 else Vector2((i-1.5)*0.177,-0.354)
+        sprite.position=Vector3(xy.x,xy.y,-1.15)
+        slots[i].position=sprite.position+Vector3(0,-0.05,0)
+        sprite.modulate=Color("78ffdd") if active else Color.WHITE
+        display(slots[i],("[ %d ]" if active else "%d") % (i+1),sprite.modulate if tex_icon or active else Color("939bac"))
+    for i in 6:
+        if opened: display(wheel[i],NAMES[i],Color("72ffdc") if i==chosen else Color.WHITE)
+        else: wheel[i].hide()
+    if opened:
+        var menu=body.get_node_or_null(MENU)
+        if menu and not menu.cooldown_timer.is_stopped():
+            display(wheel[5],"Ждите  %.1f" % menu.cooldown_timer.time_left,Color("ffc05c"))
+        prompt.hide()
+        return
+    var title=kind(target)
+    var msg=""
+    if title=="Дверь": msg="Дверь   ·   X — толкнуть\nX + левый Grip — потянуть"
+    elif title=="Свет": msg="Свет   ·   X — переключить"
+    else:
+        var point=body.pivot.closest_interaction_point
+        if is_instance_valid(point) and point.enabled:
+            msg=str(point.title)+"   ·   X + Grip"
+            if point.duration>0: msg+="  (удерживать)"
+        if ui and ui.grab_interaction_progressbar.visible:
+            msg=ui.grab_interaction_label.text.replace("[ E ]","X + Grip")+"  "+str(roundi(ui.grab_interaction_progressbar.ratio*100))+"%"
+    var phone_hint=vip.hint(body)
+    var native=target if is_instance_valid(target) else body.pivot.closest_interaction_point
+    if is_instance_valid(native) and is_instance_valid(native.interface) and native.interface.is_visible_in_tree():
+        msg=""
+    if msg=="" and (not is_instance_valid(native) or Time.get_ticks_msec()<funds.until): msg=funds.hint(body)
+    if phone_hint!="": msg=phone_hint
+    if selected>=0: msg=""
+    display(prompt,msg,Color("ffe5a7"))

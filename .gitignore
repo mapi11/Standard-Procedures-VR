@@ -1,0 +1,10 @@
+*
+!/.gitignore
+!/.gitattributes
+!/*.gd
+!/*.md
+!/override.cfg
+!/StartVR.cmd
+!/SharedVR.cmd
+!/Viewer.cmd
+!/LICENSE
