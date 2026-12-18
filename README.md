@@ -132,6 +132,8 @@ The mod changes hand physics and interactions. Permission on public servers is u
 
 ## Update or uninstall
 
+**Game updates.** Finish updating in Steam and run `StartVR.cmd`. The launcher checks the Steam EXE, PCK and three runtime DLLs and copies changed files into the VR folder. Local edits to these files will be overwritten. If Steam is missing, update manually by copying those files from Steam. After major updates, use a fresh copy and check mod compatibility.
+
 **Update:** Close the game. To avoid stale scripts, make a fresh VR copy from the updated Steam installation and repeat the ZIP installation. Steam updates the original installation separately.
 
 **Uninstall:** Return to the original Steam installation. If you made a dedicated VR copy, back up anything you want to keep and remove only that copy.

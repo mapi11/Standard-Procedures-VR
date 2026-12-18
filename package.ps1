@@ -4,7 +4,7 @@ Push-Location $PSScriptRoot
 try {
     $tree = git write-tree
     if ($LASTEXITCODE -ne 0) { throw 'Cannot read the staged files.' }
-    $files = @(git ls-files -- '*.gd' '*.cmd' 'override.cfg' 'LICENSE' 'Standard-Procedures-VR.ico')
+    $files = @(git ls-files -- '*.gd' '*.cmd' 'SyncGame.ps1' 'override.cfg' 'LICENSE' 'Standard-Procedures-VR.ico')
     if ($files -notcontains 'Standard-Procedures-VR.ico' -or $files -notcontains 'StartVR.cmd' -or $files -notcontains 'quest.gd' -or $files -notcontains 'override.cfg' -or ($files -match '/')) {
         throw 'Check the mod file layout.'
     }

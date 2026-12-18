@@ -17,3 +17,4 @@
 !/package.ps1
 !/assets/demos/
 !/assets/demos/*.gif
+!/SyncGame.ps1

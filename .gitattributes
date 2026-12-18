@@ -10,3 +10,4 @@
 /.gitattributes export-ignore
 /Standard-Procedures-VR.zip export-ignore
 /package.ps1 export-ignore
+/SyncGame.ps1 text eol=crlf
