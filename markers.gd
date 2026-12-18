@@ -50,7 +50,8 @@ func vr_text(text):
         var key="X + Grip"
         if "Pick up" in row: key="Grip"
         elif "Pull" in row: key="X + Left Grip"
-        elif "Push" in row or "Toggle" in row: key="X"
+        elif "Push" in row: key="Grip"
+        elif "Toggle" in row: key="X"
         rows[i]=binding.sub(row,key,true)
     return "\n".join(rows)
 
@@ -77,11 +78,12 @@ func update(body,head,shown):
         for label in [p.description_label,p.title_label]:
             if is_instance_valid(label) and "[" in label.text:
                 label.text=vr_text(label.text)
-    var visible=shown and body and body.alive and body.team==1 and not head.get_node("/root/Globals").hud_hidden
+    var visible=shown and body and body.alive and not head.get_node("/root/Globals").hud_hidden
     for id in captures:
         var point=captures[id]
         var marker=point.dynamic_label
-        if not visible or not point.active or not marker.enabled:
+        var alert=visible and body.team!=1 and point.activity_reported and marker.enabled
+        if not visible or not point.active or (not alert and (body.team!=1 or not marker.enabled)):
             if tags.has(id): tags[id].hide()
             continue
         if not tags.has(id):
@@ -106,5 +108,6 @@ func update(body,head,shown):
         tag.pixel_size=0.00052*dist
         var title="VIP · %d m" % roundi(meters)
         if body.is_vip and meters<1.6: title="VIP · Nearby"
+        if alert: title="Unauthorized activity · %d m" % roundi(meters)
         tag.text=arrow+"  "+title
         tag.show()

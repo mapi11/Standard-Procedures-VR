@@ -11,7 +11,7 @@ Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first
 
 [Русская инструкция](Управление.md) · [Controls](#controls) · [Troubleshooting](#troubleshooting)
 
-> **[Release 1.0](https://github.com/mapi11/Standard-Procedures-VR/releases/tag/v1.0)** · Unofficial PC VR mod. The ZIP contains the mod files only. No Git, Godot editor or build tools required.
+> **[Release 1.0.1](https://github.com/mapi11/Standard-Procedures-VR/releases/tag/v1.0.1)** · Unofficial PC VR mod. The ZIP contains the mod files only. No Git, Godot editor or build tools required.
 
 ## Gameplay
 
@@ -86,18 +86,19 @@ Quest button names are used below. **L3** and **R3** mean pressing the left or r
 
 | Action | Input |
 | --- | --- |
-| Pick up / drop | Touch an item and squeeze Grip, then release. Tap Grip again to drop. Crouch and reach down for low items. |
+| Pick up / drop | Touch or look at a highlighted item within reach and squeeze Grip, then release. Tap Grip again to drop. Crouch and reach down for low items. |
 | Grab a person or object | With an empty hand, hold the trigger at contact. Release to let go. |
 | Inventory | Tap Y to open or close. B also closes it. Drag an icon onto a hand, quick slot or backpack. Moving the ray outside the panel cancels the drag. |
 | Equip or stow in inventory | Point an empty hand at an item and squeeze that hand's Grip. Grip with an occupied hand stows its item. |
 | Quick slots | Hold X, tilt the right stick up (1), right (2), down (3) or left (4), then release X. |
 | Retrieve a matching magazine / stow an item | Tap R3. The game's context action chooses what to do. |
 | Swap hands | X + R3. |
-| Doors / lights | Look at the handle or switch. Tap X to push or toggle. X + left Grip pulls a door. |
+| Doors / lights | Look at the handle or switch. Tap Grip to push a door or X to toggle a light. X + left Grip pulls a door. |
 | Other interactions | X + Grip to interact. Tap X for the secondary item action when no door or switch is targeted. X + A mounts or removes an attachment. |
 
 ### Weapons and tools
 
+- **Handcuffs.** Hold the trigger on the cuff hand near the target and watch the progress bar. Medicine shows remaining uses in hand.
 - **Fire or heal.** Use the trigger on the hand holding the item. Hold for medicine. Bring a scope to your eye with the controllers.
 - **Reload.** Grip the magazine with your free hand and pull down about 8 cm. Bring a compatible magazine close to the socket, squeeze Grip and guide it in. Grip the bolt and pull it back about 7 cm along the weapon.
 - **Belt-fed guns.** Grip the cover and lift it about 7 cm, or use X + A with a free hand. Insert the magazine, rack the bolt and lower the cover. X + A can remove a locked magazine before closing.

@@ -1,4 +1,5 @@
 extends Node
+const MELEE=preload("res://objects/items/melee/melee.gd")
 var hud=preload("res://hud.gd").new()
 var pack=preload("res://pack.gd").new()
 var controls=preload("res://movement.gd").new()
@@ -335,6 +336,10 @@ func tick(dt,vr,body):
     var use=contextual or (x and (lg or rg))
     var handled=hud.interact(body,vr.head,use,lg and not rg)
     action("grab",use and not handled and not contextual)
+    # Physical swings are handled in grab.gd. Avoid the desktop swing input.
+    if body:
+        if body.armR_manager and body.armR_manager.attached_item is MELEE: rt=false
+        if body.armL_manager and body.armL_manager.attached_item is MELEE: lt=false
     action("primary_item_action",rt and not locked and not hud.vip.wait_release)
     action("alt_primary_item_action",lt and not hud.vip.wait_release)
     action("jump",a and not locked and not x)

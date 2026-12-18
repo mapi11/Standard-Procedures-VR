@@ -75,13 +75,11 @@ func _physics_process(dt):
         if not pose.is_finite():
             motion[i].clear()
             continue
-        if body.is_ragdoll:
-            # Track both wrists independently of trigger input.
+        if body.is_ragdoll and is_instance_valid(body.get("grabbed_object_"+arm.direction)):
             motion[i].clear()
             waiting[i]=false
             gestures.pulls[i]={}
             down[i]=true
-            reach_prone(arm,pose,dt)
             continue
         if vr.touch.inventory:
             motion[i].clear()
@@ -118,7 +116,7 @@ func _physics_process(dt):
         if edge:
             waiting[i]=false
             expire[i]=Time.get_ticks_msec()+220
-            reach_timer[i]=Time.get_ticks_msec()+100
+            reach_timer[i]=0
             print("SPVR grip ",arm.direction," palm error cm ",roundi(palm.distance_to(pose.origin)*100))
             if vr.touch.hud.funds.grip(arm,pose.origin,palm):
                 tracker.armed=0
@@ -132,12 +130,25 @@ func _physics_process(dt):
         if gestures.pulls[i] and gestures.update(arm,pose.origin,i):
             pulse(pad,0.65)
             continue
+        if body.is_ragdoll and not ArmState.available(arm):
+            reach_prone(arm,pose,dt)
+            continue
         if not ArmState.available(arm) or arm.is_throwing or arm.is_actively_throwing: continue
         drive(arm,pose,dt,body.clamped_consciousness)
         if waiting[i] and not arm.attached_item:
             var item=nearest(body,pose.origin,palm) if palm.distance_to(pose.origin)<0.24 else null
             if not item and Time.get_ticks_msec()>=reach_timer[i]:
                 item=from_floor(body,pose,palm)
+                if not item:
+                    var point=body.pivot.closest_interaction_point
+                    if is_instance_valid(point) and point.get_parent() is ITEM and vr.touch.hud.visible_to(body,point):
+                        var obj=point.get_parent()
+                        if obj.interaction_point==point and not obj.is_attached and not obj.interactions_disabled:
+                            item=obj
+                    elif vr.touch.hud.kind(vr.touch.hud.target)=="Door" and pressed:
+                        var door=vr.touch.hud.target
+                        if vr.touch.hud.visible_to(body,door): door.interacted_with.emit(body,false)
+                        waiting[i]=false
                 reach_timer[i]=Time.get_ticks_msec()+65
             if item and pick(body,arm,item):
                 waiting[i]=false
@@ -177,11 +188,11 @@ func drive(arm,pose,dt,strength):
     var hand=arm.hand
     if hand.freeze: return
     var factor=clampf(strength,0,1)
-    var v=(pose.origin-hand.global_position).limit_length(0.35)*19.0
+    var v=(pose.origin-hand.global_position).limit_length(0.35)*28.5
     var root_velocity=arm.upper_arm.linear_velocity.limit_length(4.0)
-    hand.linear_velocity=hand.linear_velocity.lerp(v+root_velocity,clampf(dt*54.0*factor,0.0,1.0))
-    get_node("/root/Physics").align_rotation(hand,pose,18.0*factor)
-    hand.angular_velocity=hand.angular_velocity.limit_length(15.0)
+    hand.linear_velocity=hand.linear_velocity.lerp(v+root_velocity,clampf(dt*81.0*factor,0.0,1.0))
+    get_node("/root/Physics").align_rotation(hand,pose,27.0*factor)
+    hand.angular_velocity=hand.angular_velocity.limit_length(22.5)
 
 func contacts(space,pos):
     query.transform=Transform3D(Basis.IDENTITY,pos)

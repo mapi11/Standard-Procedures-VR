@@ -1,4 +1,5 @@
 extends RefCounted
+const MED=preload("res://objects/items/medical/medicine.gd")
 
 var labels=[]
 
@@ -24,7 +25,7 @@ func update(body,head,show_in_world):
         if show_in_world and is_instance_valid(body) and body.alive:
             var arm=body.armL_manager if i==0 else body.armR_manager
             if is_instance_valid(arm): item=arm.attached_item
-        if not is_instance_valid(item) or not item.is_in_group("magazine") or item.max_bullets<=0:
+        if not is_instance_valid(item) or not (item.is_in_group("magazine") or item is MED) or item.max_bullets<=0:
             label.hide()
             continue
         var count=maxi(item.bullets_left,0)

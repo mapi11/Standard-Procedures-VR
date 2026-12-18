@@ -20,7 +20,7 @@ var panel_kind=""
 var panel: MeshInstance3D
 
 func _ready():
-    print("Standard-Procedures-VR 1.0 loaded")
+    print("Standard-Procedures-VR 1.0.1 loaded")
     process_mode=Node.PROCESS_MODE_ALWAYS
     add_child(hands)
     set_process(hands.share)
@@ -126,6 +126,23 @@ func restore_camera():
     masked=null
     restore_layer=false
 
+var melee_offset=Vector3.ZERO
+var melee_actor=0
+
+func stable_eye(body,eye,dt):
+    # Filter only avatar head recoil, never actual headset motion or locomotion.
+    var offset=eye-body.global_position
+    var swinging=false
+    for tracker in grip.motion:
+        if tracker.swing>0 and is_instance_valid(tracker.target):
+            swinging=true
+    if melee_actor!=body.get_instance_id() or melee_offset.distance_to(offset)>0.35:
+        melee_actor=body.get_instance_id()
+        melee_offset=offset
+    else:
+        melee_offset=melee_offset.lerp(offset,1.0-exp(-dt*(3.0 if swinging else 28.0)))
+    return body.global_position+melee_offset if swinging or melee_offset.distance_to(offset)>0.001 else eye
+
 func eye_anchor(body,cam):
     const NEUTRAL=Vector3(0,0.07,0.067)
     if body.input_movement_state==2 or body.eyespoint.position.distance_squared_to(NEUTRAL)>0.000001:
@@ -220,6 +237,11 @@ func _process(dt):
         # displacement back into the XR origin and tracked weapon pose.
         if body.alive and not body.is_ragdoll and is_instance_valid(body.head):
             anchor.origin=eye_anchor(body,cam)
+            if grip.motion[0].swing>0 or grip.motion[1].swing>0:
+                anchor.origin=stable_eye(body,anchor.origin,dt)
+            else:
+                melee_actor=body.get_instance_id()
+                melee_offset=anchor.origin-body.global_position
         anchor.basis=heading.update(body,head.transform.basis,dt,calibrate,not touch.inventory and head.transform.is_finite())
     origin.global_transform=anchor.translated_local(-base)
     annotations.update(cam,head,not panel.visible and body!=null,body)

@@ -11,7 +11,7 @@ static func special(body,edge):
         var item=main.attached_item
         if not (item is SAW or item is BELT): continue
         var off=main.other_arm
-        if not edge or not body.alive or body.is_bound or body.is_arrested or body.is_ragdoll or body.is_stunned or body.frozen or body.consciousness<=0: return true
+        if not edge or not body.alive or body.is_bound or body.is_arrested or body.is_stunned or body.frozen or body.consciousness<=0: return true
         if not ArmState.available(main) or not ArmState.available(off): return true
         if not body.player or not body.player.input_queue_cooldown.is_stopped(): return true
         if off.attached_item and (item is SAW or not item.is_cover_raised): return true

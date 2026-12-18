@@ -1,4 +1,5 @@
 extends RefCounted
+const PICKUP=preload("res://objects/items/item.gd")
 
 const DOOR=preload("res://objects/other/door/door.gd")
 const SWITCH=preload("res://objects/interactable/switch.gd")
@@ -37,6 +38,7 @@ func label(head,x,y,size):
     head.add_child(n)
     return n
 
+const CUFFS=preload("res://objects/items/utility/equipment/handcuffs.gd")
 const MEDICINE=preload("res://objects/items/medical/medicine.gd")
 var treatment=[]
 
@@ -64,12 +66,18 @@ func setup_treatment(head):
 
 func draw_treatment(body):
     var values=[0.0,0.0]
+    var names=["Applying","Applying"]
     if body and not opened and selected<0:
         for i in 2:
             var arm=body.armL_manager if i==0 else body.armR_manager
             var item=arm.attached_item if arm else null
             if is_instance_valid(item) and item is MEDICINE:
                 values[i]=clampf(item.progress,0.0,1.0)
+            elif is_instance_valid(item) and item is CUFFS:
+                names[i]="Cuffing"
+                values[i]=clampf(item.progress,0.0,1.0)
+                if item.trying_to_use and item.use_time>0:
+                    values[i]=maxf(values[i],clampf(item.total_time/item.use_time,0.0,1.0))
     var both=values[0]>0 and values[1]>0
     for i in treatment.size():
         var row=treatment[i]
@@ -77,7 +85,7 @@ func draw_treatment(body):
         if values[i]<=0: continue
         var x=(i*2-1)*0.15 if both else 0.0
         row[0].position.x=x
-        row[0].text=("L" if i==0 else "R")+"  ·  Applying  %d%%" % floori(values[i]*100)
+        row[0].text=("L" if i==0 else "R")+"  ·  "+names[i]+"  %d%%" % floori(values[i]*100)
         row[1].position.x=x-0.128
         row[2].position.x=x-0.125
         row[2].scale.x=maxf(1,250*values[i])
@@ -271,12 +279,13 @@ func draw(body,show_ui):
         return
     var title=kind(target)
     var msg=""
-    if title=="Door": msg="Door   ·   X — Push\nX + Left Grip — Pull"
+    if title=="Door": msg="Door   ·   Grip — Push\nX + Left Grip — Pull"
     elif title=="Light": msg="Light   ·   X — Toggle"
     else:
         var point=body.pivot.closest_interaction_point
         if is_instance_valid(point) and point.enabled:
             msg=str(point.title)+"   ·   X + Grip"
+            if point.get_parent() is PICKUP: msg=str(point.title)+"   ·   Grip"
             if point.duration>0: msg+="  (hold)"
         if ui and ui.grab_interaction_progressbar.visible:
             msg=ui.grab_interaction_label.text.replace("[ E ]","X + Grip")+"  "+str(roundi(ui.grab_interaction_progressbar.ratio*100))+"%"
@@ -286,5 +295,8 @@ func draw(body,show_ui):
         msg=""
     if msg=="" and (not is_instance_valid(native) or Time.get_ticks_msec()<funds.until): msg=funds.hint(body)
     if phone_hint!="": msg=phone_hint
+    for arm in [body.armL_manager,body.armR_manager]:
+        if arm and arm.attached_item is CUFFS:
+            msg="Handcuffs · Hold "+("Left" if arm==body.armL_manager else "Right")+" Trigger near target"
     if selected>=0: msg=""
     display(prompt,msg,Color.WHITE)
