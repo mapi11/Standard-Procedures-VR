@@ -11,6 +11,41 @@ var expire=[0,0]
 var pending={}
 const Motion=preload("res://hand_motion.gd")
 var motion=[Motion.new(),Motion.new()]
+# Estimate wrist motion in tracking space so stick turns and head recoil
+# never become hand velocity. Each hand has its own sample history.
+class Follower:
+    var previous=Transform3D.IDENTITY
+    var tick=-2
+    var velocity=Vector3.ZERO
+    var spin=Vector3.ZERO
+
+    func filtered(old,raw,dt):
+        if old.dot(raw)<0.0: return raw
+        return old.lerp(raw,1.0-exp(-dt*95.0))
+
+    func lead(local,dt,frame):
+        var delta_pos=local.origin-previous.origin
+        var rotation=(local.basis*previous.basis.transposed()).get_rotation_quaternion()
+        if rotation.w<0: rotation=-rotation
+        var fresh=frame==tick+1 and dt>0.0 and dt<=0.05 and delta_pos.length()<0.18 and rotation.get_angle()<0.75
+        tick=frame
+        previous=local
+        if not fresh:
+            velocity=Vector3.ZERO
+            spin=Vector3.ZERO
+            return local
+        velocity=filtered(velocity,(delta_pos/dt).limit_length(5.0),dt)
+        spin=filtered(spin,(rotation.get_axis()*rotation.get_angle()/dt).limit_length(15.0),dt)
+        var predicted=local
+        var speed=velocity.length()
+        predicted.origin+=(velocity*0.022*smoothstep(0.035,0.22,speed)).limit_length(0.055)
+        var turn=spin.length()
+        if turn>0.08:
+            predicted.basis=Basis(spin/turn,minf(turn*0.018,0.14))*local.basis
+        return predicted
+
+var followers=[Follower.new(),Follower.new()]
+var recovery_time=0.0
 var pilot=0
 var reach_query=PhysicsShapeQueryParameters3D.new()
 var reach_shape=CapsuleShape3D.new()
@@ -52,6 +87,19 @@ func _physics_process(dt):
         reset()
         pilot=body.get_instance_id()
         print("SPVR physical hands: local authority, native skeleton")
+    # Let the native get-up motion place the arms without fighting the VR servo.
+    var fallen=body.is_ragdoll or body.forced_ragdoll or body.is_falling_ragdoll
+    if fallen and (body.input_is_crouching or vr.touch.get("held") and vr.touch.held.get("crouch",false)):
+        recovery_time=0.35
+    if recovery_time>0:
+        recovery_time=maxf(0.0,recovery_time-dt)
+        for i in 2:
+            followers[i].tick=-2
+            motion[i].clear()
+            waiting[i]=false
+            down[i]=true
+        gestures.reset()
+        return
     for id in pending.keys():
         if pending[id]<Time.get_ticks_msec(): pending.erase(id)
     var pads=vr.touch.pads
@@ -162,6 +210,8 @@ func pulse(pad,power):
 
 func reset():
     if pilot==0: return
+    for follower in followers: follower.tick=-2
+    recovery_time=0.0
     gestures.reset()
     for tracker in motion: tracker.clear()
     pilot=0
@@ -183,16 +233,36 @@ func wrist_target(pose,shoulder):
     return pose
 
 func drive(arm,pose,dt,strength):
-    pose=wrist_target(pose,arm.upper_arm.global_position)
-    arm.ik_target.global_transform=pose
+    var shoulder=arm.upper_arm.global_position
+    var actual=wrist_target(pose,shoulder)
+    arm.ik_target.global_transform=actual
     var hand=arm.hand
     if hand.freeze: return
     var factor=clampf(strength,0,1)
-    var v=(pose.origin-hand.global_position).limit_length(0.35)*28.5
+    var side=0 if arm.direction=="L" else 1
+    var space=vr.touch.pads[side].get_parent().global_transform.orthonormalized()
+    var local=space.inverse()*pose.orthonormalized()
+    var ahead=followers[side].lead(local,dt,Engine.get_physics_frames())
+    var goal=wrist_target(space*ahead,shoulder)
+    # Back off prediction when blocked. Never move a physics bone by teleporting it.
+    var error=actual.origin-hand.global_position
+    var distance=error.length()
+    var body=arm.human
+    var fallen=body.is_ragdoll or body.forced_ragdoll or body.is_falling_ragdoll
+    var weight=0.0 if fallen else 1.0-smoothstep(0.09,0.19,distance)
+    var follower=followers[side]
+    # Only boost error along the actual controller motion, never torso drift.
+    var direction=space.basis*follower.velocity.normalized()
+    var boost=weight*smoothstep(0.04,0.30,follower.velocity.length())
+    var along=direction*maxf(0.0,error.dot(direction))
+    var v=error*19.0+along*19.0*boost+(goal.origin-actual.origin)*38.0*weight
     var root_velocity=arm.upper_arm.linear_velocity.limit_length(4.0)
-    hand.linear_velocity=hand.linear_velocity.lerp(v+root_velocity,clampf(dt*81.0*factor,0.0,1.0))
-    get_node("/root/Physics").align_rotation(hand,pose,27.0*factor)
-    hand.angular_velocity=hand.angular_velocity.limit_length(22.5)
+    v=v.limit_length(6.65+6.65*boost)
+    hand.linear_velocity=hand.linear_velocity.lerp(v+root_velocity,clampf(dt*54.0*(1.0+boost)*factor,0.0,1.0))
+    var twist=weight*smoothstep(0.1,1.0,follower.spin.length())
+    pose=actual.interpolate_with(goal,twist)
+    get_node("/root/Physics").align_rotation(hand,pose,18.0*(1.0+twist)*factor)
+    hand.angular_velocity=hand.angular_velocity.limit_length(15.0*(1.0+twist))
 
 func contacts(space,pos):
     query.transform=Transform3D(Basis.IDENTITY,pos)

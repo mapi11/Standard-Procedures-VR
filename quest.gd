@@ -128,20 +128,31 @@ func restore_camera():
 
 var melee_offset=Vector3.ZERO
 var melee_actor=0
+var melee_recovery=0.0
 
 func stable_eye(body,eye,dt):
     # Filter only avatar head recoil, never actual headset motion or locomotion.
     var offset=eye-body.global_position
-    var swinging=false
-    for tracker in grip.motion:
-        if tracker.swing>0 and is_instance_valid(tracker.target):
-            swinging=true
-    if melee_actor!=body.get_instance_id() or melee_offset.distance_to(offset)>0.35:
+    if melee_actor!=body.get_instance_id():
         melee_actor=body.get_instance_id()
+        melee_recovery=0.0
         melee_offset=offset
-    else:
-        melee_offset=melee_offset.lerp(offset,1.0-exp(-dt*(3.0 if swinging else 28.0)))
-    return body.global_position+melee_offset if swinging or melee_offset.distance_to(offset)>0.001 else eye
+        return eye
+    if grip.motion[0].swing>0 or grip.motion[1].swing>0:
+        melee_recovery=0.25
+    elif melee_recovery<=0.0:
+        melee_offset=offset
+        return eye
+    # Ease back to the normal camera instead of snapping on the last swing frame.
+    var step=minf(dt,0.033)
+    var blend=smoothstep(0.0,0.25,melee_recovery)
+    var rate=lerpf(24.0,3.0,blend)
+    var delta_eye=(offset-melee_offset)*(1.0-exp(-rate*step))
+    melee_offset+=delta_eye.limit_length(step*1.25)
+    melee_recovery=maxf(0.0,melee_recovery-step)
+    if melee_recovery<=0.0 and melee_offset.distance_to(offset)>0.001:
+        melee_recovery=0.001
+    return body.global_position+melee_offset
 
 func eye_anchor(body,cam):
     const NEUTRAL=Vector3(0,0.07,0.067)
@@ -236,12 +247,9 @@ func _process(dt):
         # Desktop ADS lerps eyespoint toward the weapon. Never feed that
         # displacement back into the XR origin and tracked weapon pose.
         if body.alive and not body.is_ragdoll and is_instance_valid(body.head):
-            anchor.origin=eye_anchor(body,cam)
-            if grip.motion[0].swing>0 or grip.motion[1].swing>0:
-                anchor.origin=stable_eye(body,anchor.origin,dt)
-            else:
-                melee_actor=body.get_instance_id()
-                melee_offset=anchor.origin-body.global_position
+            anchor.origin=stable_eye(body,eye_anchor(body,cam),dt)
+        else:
+            melee_actor=0
         anchor.basis=heading.update(body,head.transform.basis,dt,calibrate,not touch.inventory and head.transform.is_finite())
     origin.global_transform=anchor.translated_local(-base)
     annotations.update(cam,head,not panel.visible and body!=null,body)
