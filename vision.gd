@@ -18,8 +18,9 @@ void fragment() {
 const SHARP = """
 uniform sampler2D scene : hint_screen_texture, repeat_disable, filter_nearest;
 uniform float radius;
+uniform float dizzy;
 void fragment() {
-    vec2 step_uv = vec2(radius) / VIEWPORT_SIZE;
+    vec2 step_uv = vec2(max(radius, 3.0 * dizzy)) / VIEWPORT_SIZE;
     vec3 center = textureLod(scene, SCREEN_UV, 0.0).rgb;
     vec3 neighbors = vec3(0.0);
     for (int i = -1; i <= 1; i++) {
@@ -27,7 +28,9 @@ void fragment() {
         neighbors += textureLod(scene, SCREEN_UV + shift, 0.0).rgb;
         neighbors += textureLod(scene, SCREEN_UV - shift, 0.0).rgb;
     }
-    ALBEDO = max(vec3(0.0), center + (center - neighbors / 6.0) * (0.7 * amount));
+    float edge = smoothstep(0.12, 0.55, length(SCREEN_UV - vec2(0.5)));
+    vec3 crisp = max(vec3(0.0), center + (center - neighbors / 6.0) * (0.7 * amount));
+    ALBEDO = mix(crisp, neighbors / 6.0, dizzy * (0.15 + 0.7 * edge));
     ALPHA = 1.0;
 }
 """
@@ -69,7 +72,10 @@ func update(body):
     if blackout.visible: blackout.material_override.set_shader_parameter("amount",alpha)
     var source=ui.resistance_overlay.material
     var strength=clampf(-float(source.get_shader_parameter("blur_sharp")),0.0,5.0)
-    sharp.visible=alpha<1.0 and strength>0.0 and ui.resistance_canvas.visible
+    if not ui.resistance_canvas.visible: strength=0.0
+    var dizzy=clampf(body.dizziness,0.0,1.0)
+    sharp.visible=alpha<1.0 and (strength>0.0 or dizzy>0.01)
     if sharp.visible:
+        sharp.material_override.set_shader_parameter("dizzy",dizzy)
         sharp.material_override.set_shader_parameter("amount",strength)
         sharp.material_override.set_shader_parameter("radius",source.get_shader_parameter("pixel"))

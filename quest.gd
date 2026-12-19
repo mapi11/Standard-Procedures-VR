@@ -20,7 +20,7 @@ var panel_kind=""
 var panel: MeshInstance3D
 
 func _ready():
-    print("Standard-Procedures-VR 1.0.1 loaded")
+    print("Standard-Procedures-VR 1.0.2 loaded")
     process_mode=Node.PROCESS_MODE_ALWAYS
     add_child(hands)
     set_process(hands.share)

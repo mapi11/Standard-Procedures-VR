@@ -38,6 +38,7 @@ func label(head,x,y,size):
     head.add_child(n)
     return n
 
+const SpecialItems=preload("res://gestures.gd")
 const CUFFS=preload("res://objects/items/utility/equipment/handcuffs.gd")
 const MEDICINE=preload("res://objects/items/medical/medicine.gd")
 var treatment=[]
@@ -296,6 +297,7 @@ func draw(body,show_ui):
     if msg=="" and (not is_instance_valid(native) or Time.get_ticks_msec()<funds.until): msg=funds.hint(body)
     if phone_hint!="": msg=phone_hint
     for arm in [body.armL_manager,body.armR_manager]:
+        if arm and msg=="": msg=SpecialItems.hint(arm.attached_item)
         if arm and arm.attached_item is CUFFS:
             msg="Handcuffs · Hold "+("Left" if arm==body.armL_manager else "Right")+" Trigger near target"
     if selected>=0: msg=""

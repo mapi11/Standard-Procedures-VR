@@ -32,6 +32,7 @@ var prev_track=""
 var body_id=0
 const Gestures=preload("res://gestures.gd")
 const Navigator=preload("res://levels/mechanics/security_camera_navigator.gd")
+var gl_hand=0
 var mount_down=false
 var buy_down=false
 var back_down=false
@@ -85,6 +86,15 @@ func setup(origin):
         overlay.add_child(tip)
         tips.append(tip)
 
+func launcher_input(body,x,rt,lt,swap):
+    var gl_right=body and body.armR_manager and body.armR_manager.attached_item is Gestures.GL
+    var gl_left=body and body.armL_manager and body.armL_manager.attached_item is Gestures.GL
+    if (gl_hand==1 and not rt) or (gl_hand==2 and not lt): gl_hand=0
+    if not gl_hand and x:
+        if gl_right and rt and not held.get("primary_item_action",false): gl_hand=1
+        elif gl_left and lt and not held.get("alt_primary_item_action",false): gl_hand=2
+    return gl_hand!=0 or (swap and not ((gl_right and rt) or (gl_left and lt)))
+
 func action(a,down):
     if held.get(a,false)==down: return
     held[a]=down
@@ -92,6 +102,7 @@ func action(a,down):
     else: Input.action_release(a)
 
 func release_all(transition=false):
+    gl_hand=0
     pack.reset()
     owner_hand=-1
     for beam in beams: beam.hide()
@@ -331,8 +342,11 @@ func tick(dt,vr,body):
         x=false
     var contextual=not command and not x and controls.old_x and not controls.used and not controls.chosen and is_instance_valid(hud.target)
     if contextual: controls.used=true
-    controls.turn_and_select(self,body,right,x,a or b or lg or rg or rc or lc,dt)
-    action("swap_arm_priority",lg and not rg)
+    # The native AKS launcher checks swap_arm_priority on the trigger edge.
+    # Latch until release so releasing X first cannot start automatic rifle fire.
+    var gl_modifier=launcher_input(body,x and not (a or b or locked or hud.vip.wait_release),rt,lt,lg and not rg)
+    controls.turn_and_select(self,body,right,x,a or b or lg or rg or rc or lc or gl_hand!=0,dt)
+    action("swap_arm_priority",gl_modifier)
     var use=contextual or (x and (lg or rg))
     var handled=hud.interact(body,vr.head,use,lg and not rg)
     action("grab",use and not handled and not contextual)

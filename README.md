@@ -11,7 +11,7 @@ Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first
 
 [Русская инструкция](Управление.md) · [Controls](#controls) · [Troubleshooting](#troubleshooting)
 
-> **[Release 1.0.1](https://github.com/mapi11/Standard-Procedures-VR/releases/tag/v1.0.1)** · Unofficial PC VR mod. The ZIP contains the mod files only. No Git, Godot editor or build tools required.
+> **[Release 1.0.2](https://github.com/mapi11/Standard-Procedures-VR/releases/tag/v1.0.2)** · Unofficial PC VR mod. The ZIP contains the mod files only. No Git, Godot editor or build tools required.
 
 ## Gameplay
 
@@ -98,9 +98,14 @@ Quest button names are used below. **L3** and **R3** mean pressing the left or r
 
 ### Weapons and tools
 
+- **Gas mask.** Press the trigger on the hand holding the mask to equip it. X + A also works.
+- **Beer.** Hold the case and press Grip near a visible bottle with your free hand. Press Grip near the cap to open it. X + A also works for both actions. Hold the bottle hand's trigger and tilt the bottom up to drink. Dizziness softens peripheral vision.
 - **Handcuffs.** Hold the trigger on the cuff hand near the target and watch the progress bar. Medicine shows remaining uses in hand.
 - **Fire or heal.** Use the trigger on the hand holding the item. Hold for medicine. Bring a scope to your eye with the controllers.
 - **Reload.** Grip the magazine with your free hand and pull down about 8 cm. Bring a compatible magazine close to the socket, squeeze Grip and guide it in. Grip the bolt and pull it back about 7 cm along the weapon.
+- **AKS grenade launcher.** Hold X before pressing the weapon trigger. For rifle fire use the trigger alone. Hold a VOG in the other hand and press Grip near the launcher loading point or use X + A.
+- **RG.** Press Grip at the cylinder with an empty hand to open or close it. Load one VOG at a time with Grip at the open cylinder. X + A also toggles the cylinder with an empty hand or loads a held VOG.
+- **RPG and Molotov.** Pull the RPG pin with the free hand's Grip, then press the weapon trigger. For a Molotov press Grip near the wick, then throw as usual. X + A with a free hand also prepares either item.
 - **Belt-fed guns.** Grip the cover and lift it about 7 cm, or use X + A with a free hand. Insert the magazine, rack the bolt and lower the cover. X + A can remove a locked magazine before closing.
 - **Saw.** Pull the starter about 10 cm with the free hand's Grip, or press X + A about once per second until it starts. Hold the saw trigger to cut. X + A stops the motor.
 - **Melee.** Hold the weapon hand's trigger and swing. The game checks contact and speed.
