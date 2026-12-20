@@ -91,7 +91,72 @@ func draw_treatment(body):
         row[2].position.x=x-0.125
         row[2].scale.x=maxf(1,250*values[i])
 
+var chat_rows=[]
+var comms_label
+var pager_id=0
+var pager_text=""
+var pager_until=0
+var last_alert=false
+
+func draw_comms(body):
+    comms_label.hide()
+    if not is_instance_valid(body.player) or head_hud_hidden(body): return
+    var center=body.player.comms_center
+    if not is_instance_valid(center): return
+    if body.team!=1:
+        pager_id=0
+        if body.is_remote_comms_active:
+            display(comms_label,"RADIO  ·  "+("Transmitting" if center.is_transmitting else "X + L3 to talk"))
+        return
+    # Use only the local game's filtered pager text, including its sender prefix.
+    var line=center.pager_message_label
+    if not is_instance_valid(line): return
+    var now=Time.get_ticks_msec()
+    var alert=is_instance_valid(body.pager_alert_sfx) and body.pager_alert_sfx.playing
+    if pager_id!=line.get_instance_id():
+        pager_id=line.get_instance_id()
+        pager_until=0
+        pager_text=""
+        last_alert=false
+    if line.text!=pager_text or (alert and not last_alert):
+        pager_text=line.text
+        pager_until=now+10000
+    last_alert=alert
+    if now<pager_until and ":" in pager_text:
+        display(comms_label,"PAGER  ·  "+pager_text)
+
+func draw_chat(body):
+    var player=body.player
+    var chat=player.chat if is_instance_valid(player) else null
+    var box=chat.chat_message_vbox if is_instance_valid(chat) and chat.is_visible_in_tree() else null
+    var center=player.comms_center if is_instance_valid(player) else null
+    var system=center.system_messages_vbox if is_instance_valid(center) else null
+    var used=0
+    for source in [system,box]:
+        if not is_instance_valid(source) or head_hud_hidden(body) or used>=chat_rows.size(): continue
+        for i in range(source.get_child_count()-1,-1,-1):
+            var line=source.get_child(i)
+            if not line is Label or not line.visible or (source==box and not line.is_visible_in_tree()) or line.text.is_empty(): continue
+            var row=chat_rows[used]
+            var msg=line.text.replace("\n"," ")
+            if msg.length()>90: msg=msg.left(89)+"…"
+            display(row,msg,Color(1,1,1,line.modulate.a))
+            used+=1
+            if used==chat_rows.size(): break
+    for i in range(used,chat_rows.size()): chat_rows[i].hide()
+
+func head_hud_hidden(body):
+    return body.get_node("/root/Globals").hud_hidden
+
 func setup(head):
+    comms_label=label(head,0,0.31,0.021)
+    for i in 3:
+        var row=label(head,-0.60,-0.068+i*0.055,0.016)
+        row.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+        row.vertical_alignment=VERTICAL_ALIGNMENT_TOP
+        row.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+        row.width=1120
+        chat_rows.append(row)
     setup_treatment(head)
     doll=Sprite3D.new()
     doll.name="NativePaperdollVR"
@@ -132,6 +197,8 @@ func display(n,value,color=Color.WHITE):
 func hide():
     if not status: return
     doll.hide()
+    comms_label.hide()
+    for row in chat_rows: row.hide()
     draw_treatment(null)
     doll.texture=null
     status.hide()
@@ -235,6 +302,8 @@ func draw(body,show_ui):
         hide()
         return
     # Reuse the live injury viewport, including the native bone materials.
+    draw_comms(body)
+    draw_chat(body)
     draw_treatment(body)
     var ui=body.user_interface
     var source=ui.paperdoll if is_instance_valid(ui) else null

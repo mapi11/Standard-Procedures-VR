@@ -1,5 +1,7 @@
 extends Node
 const MELEE=preload("res://objects/items/melee/melee.gd")
+var options=preload("res://vr_options.gd").new()
+var comms_combo=false
 var hud=preload("res://hud.gd").new()
 var pack=preload("res://pack.gd").new()
 var controls=preload("res://movement.gd").new()
@@ -102,6 +104,8 @@ func action(a,down):
     else: Input.action_release(a)
 
 func release_all(transition=false):
+    comms_combo=false
+    hud.funds.cancel_drag()
     gl_hand=0
     pack.reset()
     owner_hand=-1
@@ -201,6 +205,7 @@ func aim_ui(dt,vr,lt,rt,a):
         if not select or (dst==null):
             if dst==null:
                 pack.reset()
+                hud.funds.cancel_drag()
                 if pressed_ui: motion(Vector2(-1,-1)-cursor,true)
             owner_hand=-1
             select=false
@@ -213,6 +218,8 @@ func menu_input(dt,left,select,body):
     if hud.vip.wait_release: return
     if locked:
         if not select: locked=false
+    elif hud.funds.opened:
+        hud.funds.drag_wallet(body,cursor,select)
     elif inventory:
         if pack.update(body,cursor,select):
             pads[hover_hand].trigger_haptic_pulse("haptic",0,0.35,0.045,0)
@@ -273,6 +280,22 @@ func tick(dt,vr,body):
         controls.used=true
         controls.old_x=false
         hud.selected=-1
+    # Consume both buttons until released so a radio toggle cannot also open
+    # inventory, select a slot or issue the secondary action.
+    var can_swap=body and body.alive and vr.enabled and not (popup or phone_ui or wallet_ui or inventory or body.free_mouse_override)
+    if can_swap and x and y and not comms_combo and not hud.opened:
+        comms_combo=true
+        if body.team!=1: controls.tap(self,"change_communication_mode")
+    if comms_combo:
+        comms_combo=x or y
+        controls.old_x=false
+        controls.used=true
+        controls.chosen=0
+        hud.selected=-1
+        hud.timer=0
+        last_y=false
+        x=false
+        y=false
     var command=false
     if not y: wait_y_release=false
     if body and not wallet_ui and not phone_ui and not popup and not body.free_mouse_override and not inventory and vr.enabled and not wait_y_release:

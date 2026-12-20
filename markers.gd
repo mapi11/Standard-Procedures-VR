@@ -6,6 +6,9 @@ const VR_EXCLUDE=1<<18
 var captures={}
 var prompts={}
 var tags={}
+const SPEECH=preload("res://interface/comms/speech_bubble.gd")
+var bubbles={}
+var backdrop:Texture2D
 var binding=RegEx.new()
 
 func setup(parent,viewport):
@@ -16,6 +19,11 @@ func setup(parent,viewport):
     for n in tree.root.find_children("*","Area3D",true,false): track(n)
 
 func track(n):
+    if n is SPEECH:
+        var id=n.get_instance_id()
+        bubbles[id]=n
+        n.tree_exiting.connect(remove_bubble.bind(id),CONNECT_ONE_SHOT)
+        return
     if not (n is POINT or n is CAPTURE): return
     if n.is_node_ready(): register(n)
     else: n.ready.connect(register.bind(n),CONNECT_ONE_SHOT)
@@ -69,6 +77,68 @@ func new_tag(head):
     head.add_child(tag)
     return tag
 
+func remove_bubble(id):
+    bubbles.erase(id)
+    if tags.has(id):
+        if is_instance_valid(tags[id]): tags[id].queue_free()
+        tags.erase(id)
+
+func draw_bubbles(head,enabled):
+    if bubbles.is_empty(): return
+    var offsets={}
+    var ids=bubbles.keys()
+    ids.reverse()
+    for id in ids:
+        var bubble=bubbles[id]
+        if tags.has(id): tags[id].hide()
+        if not enabled or not bubble.visible or bubble.text.is_empty(): continue
+        var anchor=bubble.parent
+        if not is_instance_valid(anchor) or not anchor.is_inside_tree(): continue
+        var distance=head.global_position.distance_to(anchor.global_position)
+        if distance>=bubble.max_distance or distance<0.25: continue
+        if not tags.has(id):
+            var label=new_tag(head)
+            label.no_depth_test=false
+            label.top_level=true
+            label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+            label.width=810
+            label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+            if not backdrop:
+                var image=Image.create(1,1,false,Image.FORMAT_RGBA8)
+                image.fill(Color.WHITE)
+                backdrop=ImageTexture.create_from_image(image)
+            var frame=Sprite3D.new()
+            frame.name="Background"
+            frame.layers=label.layers
+            frame.billboard=label.billboard
+            frame.render_priority=5
+            frame.texture=backdrop
+            label.add_child(frame)
+            tags[id]=label
+        var tag=tags[id]
+        var tint=bubble.modulate
+        tint.a*=1.0-smoothstep(bubble.max_distance*0.65,bubble.max_distance,distance)
+        tag.modulate=tint
+        tag.outline_modulate=Color(0,0,0,tint.a)
+        tag.pixel_size=clampf(distance,0.65,5.0)*0.00052
+        var frame=tag.get_node("Background")
+        if tag.text!=bubble.text:
+            tag.text=bubble.text
+            var font=ThemeDB.fallback_font
+            var extent=font.get_multiline_string_size(tag.text,HORIZONTAL_ALIGNMENT_CENTER,tag.width,tag.font_size,-1,TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE)
+            frame.set_meta("extent",extent+Vector2(32,14))
+        var size=frame.get_meta("extent")
+        var radio=bubble.radio_bg.visible
+        frame.texture=bubble.radio_bg.texture if radio else backdrop
+        frame.modulate=bubble.radio_bg.modulate if radio else bubble.bg.color
+        frame.modulate.a*=tint.a
+        frame.pixel_size=tag.pixel_size
+        frame.scale=Vector3(size.x/frame.texture.get_width(),size.y/frame.texture.get_height(),1)
+        var offset=offsets.get(anchor,0.0)
+        tag.global_position=anchor.global_position+Vector3.UP*(0.14+offset+size.y*tag.pixel_size*0.5)
+        offsets[anchor]=offset+(size.y+10)*tag.pixel_size
+        tag.show()
+
 func update(body,head,shown):
     for id in prompts.keys():
         var p=prompts[id]
@@ -79,6 +149,7 @@ func update(body,head,shown):
             if is_instance_valid(label) and "[" in label.text:
                 label.text=vr_text(label.text)
     var visible=shown and body and body.alive and not head.get_node("/root/Globals").hud_hidden
+    draw_bubbles(head,visible)
     for id in captures:
         var point=captures[id]
         var marker=point.dynamic_label

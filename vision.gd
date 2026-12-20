@@ -1,12 +1,19 @@
 extends RefCounted
 
-# Full clip-space quads cover both eyes regardless of the headset projection.
+# Oversized head-local planes use the native XR projection for each view.
 const BASE = """
 shader_type spatial;
 render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled;
 uniform float amount;
-void vertex() {
-    POSITION = vec4(VERTEX.xy, 1.0, 1.0);
+
+"""
+const BLOOD = """
+uniform vec3 tint : source_color;
+uniform sampler2D grain : repeat_disable, filter_linear;
+void fragment() {
+    float edge = smoothstep(0.19, 0.6, length(SCREEN_UV - vec2(0.5)));
+    ALBEDO = tint;
+    ALPHA = amount * edge * texture(grain, SCREEN_UV).r;
 }
 """
 const BLACK = """
@@ -35,13 +42,15 @@ void fragment() {
 }
 """
 
+var blood
+var blood_source
 var blackout
 var sharp
 
 func plane(head,fragment,priority):
     var quad=MeshInstance3D.new()
     quad.mesh=QuadMesh.new()
-    quad.mesh.size=Vector2(2,2)
+    quad.mesh.size=Vector2(4,4)
     quad.layers=1<<19
     quad.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     quad.ignore_occlusion_culling=true
@@ -59,17 +68,29 @@ func plane(head,fragment,priority):
 func setup(head):
     # Draw after normal world transparency (0), before VR annotations (3) and HUD.
     sharp=plane(head,SHARP,-128)
+    blood=plane(head,BLOOD,0)
     blackout=plane(head,BLACK,1)
 
 func update(body):
     var ui=body.user_interface if is_instance_valid(body) and body.alive else null
     if not is_instance_valid(ui):
+        blood.hide()
         blackout.hide()
         sharp.hide()
         return
     var alpha=clampf(ui.consciousness_overlay.color.a,0.0,1.0)
     blackout.visible=alpha>0.0
     if blackout.visible: blackout.material_override.set_shader_parameter("amount",alpha)
+    var overlay=ui.blood_overlay
+    var stain=overlay.material
+    if stain!=blood_source:
+        blood_source=stain
+        blood.material_override.set_shader_parameter("grain",stain.get_shader_parameter("noise"))
+        var tint=stain.get_shader_parameter("color")
+        blood.material_override.set_shader_parameter("tint",Vector3(tint.r,tint.g,tint.b))
+    var intensity=clampf(float(stain.get_shader_parameter("MainAlpha")),0.0,1.0)
+    blood.visible=alpha<1.0 and overlay.is_visible_in_tree() and intensity>0.0
+    if blood.visible: blood.material_override.set_shader_parameter("amount",intensity)
     var source=ui.resistance_overlay.material
     var strength=clampf(-float(source.get_shader_parameter("blur_sharp")),0.0,5.0)
     if not ui.resistance_canvas.visible: strength=0.0

@@ -3,6 +3,7 @@ const ArmState=preload("res://arm_state.gd")
 const ITEM=preload("res://objects/items/item.gd")
 const HUMAN=preload("res://human/human.gd")
 var vr
+var adaptive=true
 var query=PhysicsShapeQueryParameters3D.new()
 var down=[false,false]
 var waiting=[false,false]
@@ -46,6 +47,31 @@ class Follower:
 
 var followers=[Follower.new(),Follower.new()]
 var recovery_time=0.0
+var clocks=[preload("res://sample_clock.gd").new(),preload("res://sample_clock.gd").new()]
+var sampled=[false,false]
+
+func capture_frame(now):
+    for i in 2:
+        var pad=vr.touch.pads[i]
+        if not vr.enabled or vr.panel.visible or not pad.get_has_tracking_data():
+            clocks[i].clear()
+        elif not sampled[i]:
+            var pose=pad.transform
+            var aim=vr.touch.aims[i]
+            if aim.get_has_tracking_data(): pose.basis=aim.basis
+            clocks[i].sample(pose.orthonormalized(),now)
+        sampled[i]=false
+
+func sync_target(side,local,dt,frame,now,fallen):
+    var f=followers[side]
+    var clock=clocks[side]
+    sampled[side]=true
+    if f.tick+1!=frame or fallen: clock.clear()
+    var base=f.lead(local,dt,frame)
+    if fallen or not adaptive: return base
+    clock.sample(local,now)
+    return clock.predict(local,base,now)
+
 var pilot=0
 var reach_query=PhysicsShapeQueryParameters3D.new()
 var reach_shape=CapsuleShape3D.new()
@@ -80,7 +106,7 @@ func _physics_process(dt):
         reset()
         return
     var body=local_body()
-    if not body or not body.alive or body.is_bound or body.is_arrested or body.is_stunned or body.frozen or body.consciousness<=0:
+    if not body or not body.alive or body.is_bound or body.is_arrested or body.is_stunned or body.consciousness<=0:
         reset()
         return
     if pilot!=body.get_instance_id():
@@ -129,12 +155,13 @@ func _physics_process(dt):
             gestures.pulls[i]={}
             down[i]=true
             continue
-        if vr.touch.inventory:
+        # Countdown freezes locomotion and actions, but wrists can still follow.
+        if body.frozen or vr.touch.inventory:
             motion[i].clear()
             down[i]=true
             waiting[i]=false
             gestures.pulls[i]={}
-            if ArmState.available(arm) and not arm.is_throwing: drive(arm,pose,dt,body.clamped_consciousness)
+            if (body.frozen or ArmState.available(arm)) and not arm.is_throwing: drive(arm,pose,dt,body.clamped_consciousness)
             continue
         var pressed=pad.get_float("grip")>(0.30 if down[i] else 0.48) or pad.is_button_pressed("grip_click")
         var tracker=motion[i]
@@ -242,7 +269,7 @@ func drive(arm,pose,dt,strength):
     var side=0 if arm.direction=="L" else 1
     var space=vr.touch.pads[side].get_parent().global_transform.orthonormalized()
     var local=space.inverse()*pose.orthonormalized()
-    var ahead=followers[side].lead(local,dt,Engine.get_physics_frames())
+    var ahead=sync_target(side,local,dt,Engine.get_physics_frames(),Time.get_ticks_usec(),arm.human.is_ragdoll or arm.human.forced_ragdoll or arm.human.is_falling_ragdoll)
     var goal=wrist_target(space*ahead,shoulder)
     # Back off prediction when blocked. Never move a physics bone by teleporting it.
     var error=actual.origin-hand.global_position
@@ -254,6 +281,10 @@ func drive(arm,pose,dt,strength):
     # Only boost error along the actual controller motion, never torso drift.
     var direction=space.basis*follower.velocity.normalized()
     var boost=weight*smoothstep(0.04,0.30,follower.velocity.length())
+    var clock=clocks[side]
+    if adaptive and not fallen and clock.applied>0:
+        var consistent=smoothstep(0.03,0.075,clock.steady.dot(direction))
+        boost=lerpf(boost,maxf(boost,weight*consistent),clock.applied)
     var along=direction*maxf(0.0,error.dot(direction))
     var v=error*19.0+along*19.0*boost+(goal.origin-actual.origin)*38.0*weight
     var root_velocity=arm.upper_arm.linear_velocity.limit_length(4.0)

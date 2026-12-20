@@ -11,7 +11,7 @@ Play [Standard Procedures](https://store.steampowered.com/app/3585490/) in first
 
 [Русская инструкция](Управление.md) · [Controls](#controls) · [Troubleshooting](#troubleshooting)
 
-> **[Release 1.0.2](https://github.com/mapi11/Standard-Procedures-VR/releases/tag/v1.0.2)** · Unofficial PC VR mod. The ZIP contains the mod files only. No Git, Godot editor or build tools required.
+> **[Release 1.0.3](https://github.com/mapi11/Standard-Procedures-VR/releases/tag/v1.0.3)** · Unofficial PC VR mod. The ZIP contains the mod files only. No Git, Godot editor or build tools required.
 
 ## Gameplay
 
@@ -63,6 +63,17 @@ D:\Games\SPVR\
 3. Open Virtual Desktop in the headset, select your PC and check that you can see the Windows desktop. Wake both controllers.
 4. Double-click **`StartVR.cmd`** in the VR copy. Use this launcher each time you want VR. The Steam Play button starts your original copy.
 5. The menu appears on a virtual screen. Point at a button and press the trigger on that hand. Enter the practice range. **First-person VR starts once you control a character.** Face forward and click both sticks together to recenter.
+
+## VR settings and team communication
+
+- Stay near your starting position. Walking around your room can shift the camera away from your character. Face forward and click both sticks together to recenter.
+- Servers with modded player limits can experience severe FPS drops.
+
+In **Settings → Gameplay**, click VR Hands to switch between Adaptive (C, default) and Classic (A). Click Turn to cycle through 25% to 200% in 25% steps. Settings apply immediately and are saved in `SPVR.cfg` beside the game EXE. For manual edits, close the game and use `tracking_mode="adaptive"` or `"classic"` under `[hands]` and `turn_speed=1.0` under `[movement]` for 100%.
+
+![VR Hands and Turn highlighted in Gameplay settings](assets/vr-settings.png)
+
+Police: press X + Y together to switch between local voice and radio. Release both, then hold X + L3 to speak. Switch channels while not speaking. Incoming team pager messages appear automatically for gang members.
 
 ## Controls
 

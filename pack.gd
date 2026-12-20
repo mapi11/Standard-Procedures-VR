@@ -36,7 +36,7 @@ func distance(node,cursor):
 
 func pick_icon(inv,cursor):
     var best=null
-    var radius=36.0
+    var radius=43.0
     for icon in inv.inventory_item_container.get_children():
         if not is_instance_valid(icon.get("item")) or not icon.item.can_stow: continue
         if icon.settling or icon.travelling_home or icon.capture_master==icon: continue
@@ -47,13 +47,19 @@ func pick_icon(inv,cursor):
     if best: return best
     for cap in hands(inv)+slots(inv):
         var icon=cap.inventory_item
-        if is_instance_valid(icon) and is_instance_valid(icon.item) and icon.item.can_stow and not icon.settling and distance(cap,cursor)<49:
+        if is_instance_valid(icon) and is_instance_valid(icon.item) and icon.item.can_stow and not icon.settling and distance(cap,cursor)<57:
             return icon
     return null
 
 func destination(inv,cursor):
+    var best=null
+    var radius=74.0
     for cap in hands(inv)+slots(inv):
-        if distance(cap,cursor)<64: return cap
+        var d=distance(cap,cursor)
+        if d<radius:
+            radius=d
+            best=cap
+    if best: return best
     var shape=inv.inventory_area.get_node_or_null("CollisionPolygon2D")
     if shape and Geometry2D.is_point_in_polygon(shape.get_global_transform_with_canvas().affine_inverse()*cursor,shape.polygon):
         return inv.inventory_area

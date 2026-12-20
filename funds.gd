@@ -11,6 +11,79 @@ var back_down=false
 var notice=""
 var until=0
 var wallet_id=0
+const DOC=preload("res://interface/hostage_wallet/wallet_document.gd")
+var drag_doc
+var drag_offset=Vector2.ZERO
+var press_at=Vector2.ZERO
+var moved=false
+var held=false
+var last_doc=0
+var last_tap=0
+
+func cancel_drag():
+    if is_instance_valid(drag_doc): drag_doc.toggle_select(false)
+    drag_doc=null
+    held=false
+    last_doc=0
+
+func hit_doc(container,cursor):
+    # The last sibling is on top. Test its rotated rectangle in canvas space.
+    var nearest=null
+    var best=12.0
+    for i in range(container.get_child_count()-1,-1,-1):
+        var doc=container.get_child(i)
+        if not doc is DOC or not doc.is_visible_in_tree() or doc.is_queued_for_deletion(): continue
+        var local=doc.get_global_transform_with_canvas().affine_inverse()*cursor
+        var gap=local.distance_to(local.clamp(Vector2.ZERO,doc.size))
+        if gap==0: return doc
+        if gap<best:
+            best=gap
+            nearest=doc
+    return nearest
+
+func drag_wallet(body,cursor,select):
+    var arm=find_arm(body)
+    var wallet=arm.attached_item if arm else null
+    if not opened or inspecting or not wallet is PAPERS or wallet.get_instance_id()!=wallet_id or not wallet.contents_canvas.visible:
+        cancel_drag()
+        return
+    var container=wallet.document_container
+    var pos=container.get_global_transform_with_canvas().affine_inverse()*cursor
+    if select and not held:
+        drag_doc=hit_doc(container,cursor)
+        if drag_doc:
+            drag_offset=drag_doc.position-pos
+            press_at=cursor
+            moved=false
+            drag_doc.move_to_front()
+            drag_doc.trigger_sfx()
+            drag_doc.toggle_select(true)
+        else: last_doc=0
+    held=select
+    if not is_instance_valid(drag_doc): return
+    if drag_doc.get_parent()!=container or drag_doc.is_queued_for_deletion():
+        cancel_drag()
+        return
+    if cursor.distance_to(press_at)>8.0: moved=true
+    if moved:
+        var half=drag_doc.size*0.5
+        drag_doc.position=(pos+drag_offset+half).clamp(Vector2.ZERO,container.size-Vector2.ONE)-half
+    if select: return
+    var doc=drag_doc
+    drag_doc=null
+    doc.toggle_select(false)
+    doc.trigger_sfx()
+    var now=Time.get_ticks_msec()
+    if not moved and last_doc==doc.get_instance_id() and now-last_tap<320 and doc.theft_value>0:
+        last_doc=0
+        var event=InputEventMouseButton.new()
+        event.button_index=MOUSE_BUTTON_LEFT
+        event.pressed=true
+        event.double_click=true
+        wallet.document_input(event,doc)
+    else:
+        last_doc=0 if moved else doc.get_instance_id()
+        last_tap=now
 
 func message(text):
     notice=text
@@ -48,20 +121,23 @@ func update(touch,body,blocked,combo,b,inspect):
     var item=arm.attached_item if arm else null
     var id=item.get_instance_id() if item else 0
     if id!=wallet_id:
+        cancel_drag()
         wallet_id=id
         until=0
     var shown=item is PAPERS and item.contents_canvas.visible
     opened=shown and not blocked
+    if not opened and (held or last_doc): cancel_drag()
     if inspecting and (not opened or not inspect or back or edge):
         touch.click(false,MOUSE_BUTTON_RIGHT)
         inspecting=false
     if not arm or blocked: return false
     if opened:
         if back or edge:
+            cancel_drag()
             if touch.pressed_ui: touch.click(false)
             item.mount_item.emit(arm,arm.other_arm)
             opened=false
-        elif inspect and not inspecting and not touch.pressed_ui:
+        elif inspect and not inspecting and not held and not touch.pressed_ui:
             touch.click(true,MOUSE_BUTTON_RIGHT)
             inspecting=true
         return true

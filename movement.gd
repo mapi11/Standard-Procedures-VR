@@ -80,7 +80,7 @@ func turn_and_select(touch,body,stick,x,combo,dt):
         wheel=0
         return
     if abs(stick.x)>0.18 and abs(stick.x)>=abs(stick.y):
-        touch.motion(Vector2(stick.x*dt*830.0,0),false)
+        touch.motion(Vector2(stick.x*dt*830.0*touch.options.speed,0),false)
     if abs(stick.y)<0.36:
         wheel=0
         return

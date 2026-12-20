@@ -20,7 +20,7 @@ var panel_kind=""
 var panel: MeshInstance3D
 
 func _ready():
-    print("Standard-Procedures-VR 1.0.2 loaded")
+    print("Standard-Procedures-VR 1.0.3 loaded")
     process_mode=Node.PROCESS_MODE_ALWAYS
     add_child(hands)
     set_process(hands.share)
@@ -68,6 +68,8 @@ func _ready():
     origin.add_child(panel)
     touch.hud.vip.guide.reparent(panel,false)
     touch.hud.vip.guide.position=Vector3(0,-0.36,0.02)
+    touch.options.setup(get_tree())
+    grip.adaptive=touch.options.adaptive
     annotations.setup(self,head)
     mat.cull_mode=BaseMaterial3D.CULL_DISABLED
     mat.no_depth_test=true
@@ -126,34 +128,6 @@ func restore_camera():
     masked=null
     restore_layer=false
 
-var melee_offset=Vector3.ZERO
-var melee_actor=0
-var melee_recovery=0.0
-
-func stable_eye(body,eye,dt):
-    # Filter only avatar head recoil, never actual headset motion or locomotion.
-    var offset=eye-body.global_position
-    if melee_actor!=body.get_instance_id():
-        melee_actor=body.get_instance_id()
-        melee_recovery=0.0
-        melee_offset=offset
-        return eye
-    if grip.motion[0].swing>0 or grip.motion[1].swing>0:
-        melee_recovery=0.25
-    elif melee_recovery<=0.0:
-        melee_offset=offset
-        return eye
-    # Ease back to the normal camera instead of snapping on the last swing frame.
-    var step=minf(dt,0.033)
-    var blend=smoothstep(0.0,0.25,melee_recovery)
-    var rate=lerpf(24.0,3.0,blend)
-    var delta_eye=(offset-melee_offset)*(1.0-exp(-rate*step))
-    melee_offset+=delta_eye.limit_length(step*1.25)
-    melee_recovery=maxf(0.0,melee_recovery-step)
-    if melee_recovery<=0.0 and melee_offset.distance_to(offset)>0.001:
-        melee_recovery=0.001
-    return body.global_position+melee_offset
-
 func eye_anchor(body,cam):
     const NEUTRAL=Vector3(0,0.07,0.067)
     if body.input_movement_state==2 or body.eyespoint.position.distance_squared_to(NEUTRAL)>0.000001:
@@ -195,6 +169,7 @@ func _process(dt):
     if not head:
         hands.tick(dt,self)
         return
+    if grip.adaptive: grip.capture_frame(Time.get_ticks_usec())
     var cam=get_tree().root.get_camera_3d()
     var body=grip.local_body()
     var pressed=Input.is_key_pressed(KEY_F8)
@@ -221,8 +196,12 @@ func _process(dt):
         print("SPVR mode ",state," | avatar=",body!=null," camera=",cam!=null)
     var size=get_tree().root.get_visible_rect().size
     if size.x>0:
-        var dims=Vector2(1.65,1.65*size.y/size.x)
+        var width=1.90 if kind=="inventory" else 1.65
+        var dims=Vector2(width,width*size.y/size.x)
         if panel.mesh.size!=dims: panel.mesh.size=dims
+    if grip.adaptive!=touch.options.adaptive:
+        grip.adaptive=touch.options.adaptive
+        for clock in grip.clocks: clock.clear()
     if not in_world:
         annotations.update(null,head,false)
         ammo.update(null,head,false)
@@ -247,11 +226,10 @@ func _process(dt):
         # Desktop ADS lerps eyespoint toward the weapon. Never feed that
         # displacement back into the XR origin and tracked weapon pose.
         if body.alive and not body.is_ragdoll and is_instance_valid(body.head):
-            anchor.origin=stable_eye(body,eye_anchor(body,cam),dt)
-        else:
-            melee_actor=0
+            anchor.origin=eye_anchor(body,cam)
         anchor.basis=heading.update(body,head.transform.basis,dt,calibrate,not touch.inventory and head.transform.is_finite())
     origin.global_transform=anchor.translated_local(-base)
     annotations.update(cam,head,not panel.visible and body!=null,body)
     ammo.update(body,head,not panel.visible)
+    ammo.mark_reload(body,head,grip,not panel.visible)
     hands.tick(dt,self)
